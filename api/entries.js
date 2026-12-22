@@ -6,8 +6,8 @@ module.exports = async (req,res)=>{
   if(!isAuthed(req)){ res.status(401).json({error:'Login karo pehle.'}); return; }
   if(req.method==='GET'){
     try{
-      const url=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Sheet1`;
-      const r=await fetch(url);
+      const url=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Sheet1&_=${Date.now()}`;
+      const r=await fetch(url,{headers:{'Cache-Control':'no-cache'}});
       if(!r.ok) throw new Error('sheet fetch '+r.status);
       const text=await r.text();
       const entries=rowsToEntries(parseCSV(text));
