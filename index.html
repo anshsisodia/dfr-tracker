@@ -158,7 +158,7 @@ function render(){
   $('list').innerHTML=Object.keys(groups).length?Object.entries(groups).map(([date,items])=>{
     const reels=items.filter(e=>e.contentType==='REEL').length,posts=items.filter(e=>e.contentType==='POST').length,ads=items.filter(e=>e.contentType==='ADS').length;
     const parts=[items.length+' entries'];if(reels)parts.push(reels+' reel');if(posts)parts.push(posts+' post');if(ads)parts.push(ads+' ads');
-    return `<div class="card day"><div class="dayhead"><h3>${esc(date)} · ${dayName(date)} <span class="sub2">${parts.join(', ')}</span></h3><button class="ghost" data-copy="${esc(date)}">List copy</button></div>
+    return `<div class="card day"><div class="dayhead"><h3>${esc(date)} · ${dayName(date)} <span class="sub2">${parts.join(', ')}</span></h3><span style="display:flex;gap:6px"><button class="ghost" data-copy="${esc(date)}">List copy</button><button class="ghost" data-shot="${esc(date)}">Screenshot</button></span></div>
     ${items.map(e=>{const idx=entries.indexOf(e);const social=[e.facebook&&'FB',e.twitter&&'X',e.youtube&&'YT'].filter(Boolean).join(' · ');
       return `<div class="entry"><span class="badge ${e.contentType==='POST'?'post':e.contentType==='ADS'?'ads':''}">${esc(e.contentType||'—')}</span>
       <div class="main"><div class="topic">${esc(e.topic)}</div>
@@ -166,6 +166,7 @@ function render(){
       <div class="acts"><button class="ghost" data-edit="${idx}">Badlo</button><button class="del" data-del="${idx}">Hatao</button></div></div>`;}).join('')}</div>`;}).join('')
     :'<div class="card">Abhi koi entry nahi hai. Quick add se pehli entry daalo, ya sheet me rows bhar kar Refresh dabao.</div>';
   document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copyDay(b.dataset.copy,groups[b.dataset.copy]));
+  document.querySelectorAll('[data-shot]').forEach(b=>b.onclick=()=>shotDay(b,b.dataset.shot));
   document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>startEdit(entries[+b.dataset.edit]));
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>deleteEntry(entries[+b.dataset.del]));
 }
@@ -207,6 +208,19 @@ $('addForm').addEventListener('submit',async ev=>{
 });
 // pehle se login hai toh seedha app
 fetch('/api/entries').then(r=>{if(r.ok){$('login').classList.add('hidden');$('app').classList.remove('hidden');load();}});
+async function shotDay(btn,date){
+  toast('Screenshot ban raha hai…');
+  try{
+    if(!window.html2canvas){await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);});}
+    const card=btn.closest('.card');
+    const canvas=await html2canvas(card,{scale:2,useCORS:true,onclone:d=>{d.querySelectorAll('.acts,.dayhead button').forEach(x=>x.style.display='none');}});
+    canvas.toBlob(async blob=>{
+      const file=new File([blob],'DFR-'+date+'.png',{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'DFR '+date});return;}catch(e){if(e.name==='AbortError')return;}}
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='DFR-'+date+'.png';a.click();toast('Screenshot download ho gaya');
+    },'image/png');
+  }catch(e){toast('Screenshot nahi bana, dobara try karo');}
+}
 </script>
 </body>
 </html>
