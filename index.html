@@ -24,7 +24,7 @@ input,select{width:100%;padding:11px;border:1px solid var(--border);border-radiu
 .chip.on{background:var(--accent);color:#fff}
 .day h3{margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;font-size:16px}
 .entry{border-top:1px solid var(--border);padding:10px 0}.entry:first-of-type{border-top:0}
-.topic{font-weight:600}.meta{color:var(--muted);font-size:13px;margin-top:2px}
+.topic{font-weight:600}.entry{display:flex;gap:10px;align-items:flex-start}.entry .main{flex:1;min-width:0}.badge{display:inline-block;background:#1e3a5f;color:#fff;font-size:11px;font-weight:800;letter-spacing:.03em;border-radius:4px;padding:3px 7px;margin-top:2px;white-space:nowrap}.badge.post{background:#b91c1c}.badge.ads{background:#92400e}.acts{display:flex;gap:6px}.acts button{padding:6px 12px;font-size:13px;border-radius:999px}.acts .del{background:transparent;color:var(--accent);border:1px solid var(--border)}.dayhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.dayhead .sub2{color:var(--muted);font-weight:400;font-size:14px}.meta{color:var(--muted);font-size:13px;margin-top:2px}
 .tag{display:inline-block;background:var(--chip);border-radius:6px;padding:2px 7px;font-size:12px;margin-right:5px}
 .chart{display:flex;align-items:flex-end;gap:4px;height:110px;margin-top:10px}
 .bar{flex:1;background:var(--accent);border-radius:4px 4px 0 0;min-height:3px;position:relative}
@@ -149,14 +149,37 @@ function render(){
   // grouped list
   const list=filtered().slice().sort((a,b)=>(parseDate(b.date)||0)-(parseDate(a.date)||0));
   const groups={};list.forEach(e=>{(groups[e.date||'Bina date']=groups[e.date||'Bina date']||[]).push(e);});
-  $('list').innerHTML=Object.keys(groups).length?Object.entries(groups).map(([date,items])=>`
-    <div class="card day"><h3><span>${esc(date)} · ${items.length}</span><button class="ghost" data-copy="${esc(date)}">Copy</button></h3>
-    ${items.map(e=>`<div class="entry"><div class="topic">${esc(e.topic)}</div><div class="meta">
-      ${[e.contentType,e.role,e.pages,e.action].filter(Boolean).map(v=>`<span class="tag">${esc(v)}</span>`).join('')}
-      ${e.facebook?'FB: '+esc(e.facebook)+' ':''}${e.twitter?'TW: '+esc(e.twitter)+' ':''}${e.youtube?'YT: '+esc(e.youtube):''}
-    </div></div>`).join('')}</div>`).join('')
+  const dayName=d=>{const x=parseDate(d);return x?x.toLocaleDateString('en-IN',{weekday:'short'}):'';};
+  $('list').innerHTML=Object.keys(groups).length?Object.entries(groups).map(([date,items])=>{
+    const reels=items.filter(e=>e.contentType==='REEL').length,posts=items.filter(e=>e.contentType==='POST').length,ads=items.filter(e=>e.contentType==='ADS').length;
+    const parts=[items.length+' entries'];if(reels)parts.push(reels+' reel');if(posts)parts.push(posts+' post');if(ads)parts.push(ads+' ads');
+    return `<div class="card day"><div class="dayhead"><h3>${esc(date)} · ${dayName(date)} <span class="sub2">${parts.join(', ')}</span></h3><button class="ghost" data-copy="${esc(date)}">List copy</button></div>
+    ${items.map(e=>{const idx=entries.indexOf(e);const social=[e.facebook&&'FB',e.twitter&&'X',e.youtube&&'YT'].filter(Boolean).join(' · ');
+      return `<div class="entry"><span class="badge ${e.contentType==='POST'?'post':e.contentType==='ADS'?'ads':''}">${esc(e.contentType||'—')}</span>
+      <div class="main"><div class="topic">${esc(e.topic)}</div>
+      <div class="meta">${[e.pages,social,e.action].filter(Boolean).join(' · ')}</div></div>
+      <div class="acts"><button class="ghost" data-edit="${idx}">Badlo</button><button class="del" data-del="${idx}">Hatao</button></div></div>`;}).join('')}</div>`;}).join('')
     :'<div class="card">Abhi koi entry nahi hai. Quick add se pehli entry daalo, ya sheet me rows bhar kar Refresh dabao.</div>';
   document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copyDay(b.dataset.copy,groups[b.dataset.copy]));
+  document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>startEdit(entries[+b.dataset.edit]));
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>deleteEntry(entries[+b.dataset.del]));
+}
+let editingRow=null;
+function startEdit(e){
+  editingRow=e.row||null;
+  const d=parseDate(e.date);if(d)$('fDate').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  $('fTopic').value=e.topic||'';$('fType').value=e.contentType||'REEL';$('fRole').value=e.role||'EDITED/DESIGNED';
+  $('fPages').value=e.pages||'Hindi';$('fAction').value=e.action||'UPLOADED';$('fSocial').value=e.facebook||'UPLOAD';
+  document.querySelector('#addForm button[type=submit]').textContent='Badlaav save karo';
+  $('addForm').scrollIntoView({behavior:'smooth'});$('fTopic').focus();
+}
+async function deleteEntry(e){
+  if(!confirm('Ye entry hata du?\n'+e.topic))return;
+  if(sheetWrite&&e.row){
+    const r=await fetch('/api/entries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'delete',row:e.row,entry:e})});
+    if(r.ok){toast('Entry hat gayi');load();return;}
+  }
+  toast('Entry nahi hati, Refresh karke try karo');
 }
 async function copyDay(date,items){
   const lines=[`DFR — ${date} (${items.length})`,'',...items.map((e,i)=>`${i+1}. ${e.topic}${e.contentType?' ['+e.contentType+']':''}${e.pages?' — '+e.pages:''}${e.action?' — '+e.action:''}`)];
@@ -170,8 +193,8 @@ $('addForm').addEventListener('submit',async ev=>{
   const dv=$('fDate').value;const entry={date:dv?dv.split('-').reverse().join('-'):fmt(new Date()),topic:$('fTopic').value.trim(),contentType:$('fType').value,role:$('fRole').value,pages:$('fPages').value,action:$('fAction').value,facebook:$('fSocial').value,twitter:$('fSocial').value,youtube:$('fSocial').value};
   if(!entry.topic)return;
   if(sheetWrite){
-    const r=await fetch('/api/entries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({entry})});
-    if(r.ok){toast('Entry sheet me chali gayi');$('fTopic').value='';load();return;}
+    const r=await fetch('/api/entries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(editingRow?{action:'update',row:editingRow,entry}:{entry})});
+    if(r.ok){toast(editingRow?'Badlaav save ho gaya':'Entry sheet me chali gayi');editingRow=null;document.querySelector('#addForm button[type=submit]').textContent='Entry add karo';$('fTopic').value='';load();return;}
     toast('Sheet me nahi gayi — phone me save kar raha hu');
   }
   const local=localEntries();local.push(entry);localStorage.dfr_local=JSON.stringify(local);
