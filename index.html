@@ -64,6 +64,7 @@ form.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}form .full{grid-co
         <input id="search" placeholder="Topic search karo…">
         <select id="monthFilter"><option value="">Sab month</option></select>
         <select id="typeFilter"><option value="">Sab content type</option></select>
+        <select id="pagesFilter" style="grid-column:1/-1"><option value="">Sab pages</option></select>
       </div>
       <div class="chips" id="typeChips"></div>
     </div>
@@ -124,14 +125,18 @@ function buildFilters(){
   const types=[...new Set(entries.map(e=>e.contentType).filter(Boolean))].sort();
   const tf=$('typeFilter'),ct=tf.value;
   tf.innerHTML='<option value="">Sab content type</option>'+types.map(t=>`<option>${esc(t)}</option>`).join('');tf.value=ct;
+  const pages=[...new Set(entries.map(e=>e.pages).filter(Boolean))].sort();
+  const pf=$('pagesFilter'),cp=pf.value;
+  pf.innerHTML='<option value="">Sab pages</option>'+pages.map(t=>`<option>${esc(t)}</option>`).join('');pf.value=cp;
   $('typeChips').innerHTML=types.map(t=>`<button type="button" class="chip ${tf.value===t?'on':''}" data-t="${esc(t)}">${esc(t)}</button>`).join('');
   document.querySelectorAll('#typeChips .chip').forEach(c=>c.onclick=()=>{tf.value=tf.value===c.dataset.t?'':c.dataset.t;buildFilters();render();});
 }
 function filtered(){
-  const q=$('search').value.trim().toLowerCase(),m=$('monthFilter').value,t=$('typeFilter').value;
+  const q=$('search').value.trim().toLowerCase(),m=$('monthFilter').value,t=$('typeFilter').value,pg=$('pagesFilter').value;
   return entries.filter(e=>{
     if(q&&!e.topic.toLowerCase().includes(q))return false;
     if(t&&e.contentType!==t)return false;
+    if(pg&&e.pages!==pg)return false;
     if(m){const d=parseDate(e.date);if(!d||d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')!==m)return false;}
     return true;
   });
@@ -186,7 +191,7 @@ async function copyDay(date,items){
   try{await navigator.clipboard.writeText(lines.join('\n'));toast('Copy ho gaya — WhatsApp me paste karo');}
   catch(e){toast('Copy nahi hua');}
 }
-['search','monthFilter','typeFilter'].forEach(id=>$(id).addEventListener('input',()=>{buildFilters();render();}));
+['search','monthFilter','typeFilter','pagesFilter'].forEach(id=>$(id).addEventListener('input',()=>{buildFilters();render();}));
 (()=>{const d=new Date();$('fDate').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');})();
 $('addForm').addEventListener('submit',async ev=>{
   ev.preventDefault();
