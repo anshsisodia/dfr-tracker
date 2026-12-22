@@ -42,3 +42,5 @@ Sheet me likhne ke liye:
 - Duplicate entries ek hi baar count hoti hain.
 - Login 30 din yaad rehta hai (httpOnly cookie). Galat password 10 baar try karne par
   10 minute rukna padega.
+
+Sheet write-back: connected via Apps Script (quick-add seedha sheet me jaati hai).
