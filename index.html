@@ -12,18 +12,18 @@
   (function(){
     var favicon=document.getElementById("dfr-favicon");
     var states={
-      typing:{src:"/api/fav-typing-frames",frames:40,cols:8},
-      sleep:{src:"/api/fav-sleep-frames",frames:20,cols:5}
+      typing:{src:"/api/fav-typing-frames?v=2",frames:40,cols:8},
+      sleep:{src:"/api/fav-sleep-frames?v=2",frames:20,cols:5}
     };
     var images={},current=null,frame=0,timer=null;
     Object.keys(states).forEach(function(k){var im=new Image();im.src=states[k].src;images[k]=im;});
-    var canvas=document.createElement("canvas");canvas.width=canvas.height=48;
+    var canvas=document.createElement("canvas");canvas.width=canvas.height=64;
     var ctx=canvas.getContext("2d");
     function draw(){
       var st=states[current],im=images[current];
       if(im.complete&&im.naturalWidth){
-        ctx.clearRect(0,0,48,48);
-        ctx.drawImage(im,(frame%st.cols)*48,Math.floor(frame/st.cols)*48,48,48,0,0,48,48);
+        ctx.clearRect(0,0,64,64);
+        ctx.drawImage(im,(frame%st.cols)*64,Math.floor(frame/st.cols)*64,64,64,0,0,64,64);
         favicon.href=canvas.toDataURL("image/png");
       }
       frame=(frame+1)%st.frames;
