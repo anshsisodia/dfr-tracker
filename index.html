@@ -116,7 +116,7 @@ input:focus,select:focus{border-color:rgba(239,68,68,.65);box-shadow:0 0 0 4px r
 
   <div id="app" class="hidden">
     <header><div><img class="logo logo-light" src="/api/logo-light?v=3" alt="DFR Tracker"><img class="logo logo-dark" src="/api/logo-dark?v=3" alt="DFR Tracker"><div class="sub" id="asOf"></div></div>
-      <div style="display:flex;gap:8px"><button class="ghost" id="themeBtn">🌙</button><button class="ghost" id="refreshBtn">↻ Refresh</button></div>
+      <div style="display:flex;gap:8px"><a href="/api/sheet" target="_blank" rel="noopener"><button class="ghost" type="button">📊 Sheet</button></a><button class="ghost" id="themeBtn">🌙</button><button class="ghost" id="refreshBtn">↻ Refresh</button></div>
     </header>
 
     <div class="card stats">
@@ -147,6 +147,7 @@ input:focus,select:focus{border-color:rgba(239,68,68,.65);box-shadow:0 0 0 4px r
         <div class="field"><label for="fRole">ROLE</label><select id="fRole"><option>EDITED/DESIGNED</option><option>SCRIPT WRITING</option></select></div>
         <div class="field"><label for="fPages">PAGES</label><select id="fPages"><option>Hindi</option><option>Banaras</option><option>India</option><option>Education</option><option>Gurugram</option></select></div>
         <div class="field"><label for="fAction">ACTION</label><select id="fAction"><option>UPLOADED</option><option>NOT UPLOADED</option><option>EDITED</option><option>CANCEL</option></select></div>
+        <div class="field full"><label style="display:flex;align-items:center;gap:10px;text-transform:none;font-size:15px;color:var(--text)"><input type="checkbox" id="fAfter6" style="width:22px;height:22px;accent-color:#b91c1c"> After 6 PM (scheduled for today evening)</label></div>
         <div class="field full"><label for="fSocial">FACEBOOK / TWITTER / YOUTUBE</label><select id="fSocial"><option>UPLOAD</option><option>ALL</option><option value="">—</option></select></div>
         <button class="full" type="submit">Add entry</button>
       </form>
@@ -221,7 +222,7 @@ function render(){
   $('chartDays').innerHTML=days.map(x=>`<div>${x.d.getDate()}</div>`).join('');
   // grouped list
   const list=filtered().slice().sort((a,b)=>(parseDate(b.date)||0)-(parseDate(a.date)||0));
-  const groups={};list.forEach(e=>{(groups[e.date||'No date']=groups[e.date||'No date']||[]).push(e);});
+  const groups={};list.forEach(e=>{(groups[e.date||'No date']=groups[e.date||'No date']||[]).push(e);});Object.values(groups).forEach(items=>items.sort((a,b)=>(a.action==='AFTER 6 PM'?1:0)-(b.action==='AFTER 6 PM'?1:0)));
   const dayName=d=>{const x=parseDate(d);return x?x.toLocaleDateString('en-IN',{weekday:'short'}):'';};
   $('list').innerHTML=Object.keys(groups).length?Object.entries(groups).map(([date,items])=>{
     const reels=items.filter(e=>e.contentType==='REEL').length,posts=items.filter(e=>e.contentType==='POST').length,ads=items.filter(e=>e.contentType==='ADS').length;
@@ -230,7 +231,7 @@ function render(){
     ${items.map(e=>{const idx=entries.indexOf(e);const social=[e.facebook&&'FB',e.twitter&&'X',e.youtube&&'YT'].filter(Boolean).join(' · ');
       return `<div class="entry"><span class="badge ${e.contentType==='POST'?'post':e.contentType==='ADS'?'ads':''}">${esc(e.contentType||'—')}</span>
       <div class="main"><div class="topic">${esc(e.topic)}</div>
-      <div class="meta">${[e.pages,social,e.action].filter(Boolean).join(' · ')}</div></div>
+      <div class="meta">${e.action==='AFTER 6 PM'?'<span class="tag" style="background:#fef3c7;color:#92400e;font-weight:700">🕕 After 6 PM</span>':''}${[e.pages,social,e.action==='AFTER 6 PM'?'':e.action].filter(Boolean).join(' · ')}</div></div>
       <div class="acts"><button class="ghost" data-edit="${idx}">Edit</button><button class="del" data-del="${idx}">Delete</button></div></div>`;}).join('')}</div>`;}).join('')
     :'<div class="card">No entries yet. Add the first one with Quick add, or fill rows in the sheet and press Refresh.</div>';
   document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copyDay(b.dataset.copy,groups[b.dataset.copy]));
@@ -242,7 +243,7 @@ function startEdit(e){
   editingRow=e.row||null;
   const d=parseDate(e.date);if(d)$('fDate').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   $('fTopic').value=e.topic||'';$('fType').value=e.contentType||'REEL';$('fRole').value=e.role||'EDITED/DESIGNED';
-  $('fPages').value=e.pages||'Hindi';$('fAction').value=e.action||'UPLOADED';$('fSocial').value=e.facebook||'UPLOAD';
+  $('fPages').value=e.pages||'Hindi';$('fAfter6').checked=e.action==='AFTER 6 PM';$('fAction').value=e.action==='AFTER 6 PM'?'UPLOADED':(e.action||'UPLOADED');$('fSocial').value=e.facebook||'UPLOAD';
   document.querySelector('#addForm button[type=submit]').textContent='Save changes';
   $('addForm').scrollIntoView({behavior:'smooth'});$('fTopic').focus();
 }
@@ -263,11 +264,11 @@ async function copyDay(date,items){
 (()=>{const d=new Date();$('fDate').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');})();
 $('addForm').addEventListener('submit',async ev=>{
   ev.preventDefault();
-  const dv=$('fDate').value;const entry={date:dv?dv.split('-').reverse().join('-'):fmt(new Date()),topic:$('fTopic').value.trim(),contentType:$('fType').value,role:$('fRole').value,pages:$('fPages').value,action:$('fAction').value,facebook:$('fSocial').value,twitter:$('fSocial').value,youtube:$('fSocial').value};
+  const dv=$('fDate').value;const entry={date:dv?dv.split('-').reverse().join('-'):fmt(new Date()),topic:$('fTopic').value.trim(),contentType:$('fType').value,role:$('fRole').value,pages:$('fPages').value,action:$('fAfter6').checked?'AFTER 6 PM':$('fAction').value,facebook:$('fSocial').value,twitter:$('fSocial').value,youtube:$('fSocial').value};
   if(!entry.topic)return;
   if(sheetWrite){
     const r=await fetch('/api/entries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(editingRow?{action:'update',row:editingRow,entry}:{entry})});
-    if(r.ok){toast(editingRow?'Changes saved':'Entry saved to the sheet');editingRow=null;document.querySelector('#addForm button[type=submit]').textContent='Add entry';$('fTopic').value='';load();return;}
+    if(r.ok){toast(editingRow?'Changes saved':'Entry saved to the sheet');editingRow=null;document.querySelector('#addForm button[type=submit]').textContent='Add entry';$('fTopic').value='';$('fAfter6').checked=false;load();return;}
     toast('Could not save to the sheet — saving in this browser');
   }
   const local=localEntries();local.push(entry);localStorage.dfr_local=JSON.stringify(local);
