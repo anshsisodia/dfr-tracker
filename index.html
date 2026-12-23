@@ -100,7 +100,7 @@ form.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}form .full{grid-co
       <div><div class="num" id="totalCount">0</div><label>Total</label></div>
     </div>
 
-    <div class="card"><b>Last 14 days</b><div class="chart" id="chart"></div><div class="days" id="chartDays"></div></div>
+    <div class="card" data-ruby-graph><b>Last 14 days</b><div class="chart" id="chart"></div><div class="days" id="chartDays"></div></div>
 
     <div class="card">
       <div class="filters">
@@ -251,5 +251,6 @@ $('addForm').addEventListener('submit',async ev=>{
 // already logged in: open the app directly
 fetch('/api/entries').then(r=>{if(r.ok){$('login').classList.add('hidden');$('app').classList.remove('hidden');load();}});
 </script>
+<script src="/assets/Ruby-Hop.js" defer></script>
 </body>
 </html>
