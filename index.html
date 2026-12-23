@@ -5,8 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>DFR Tracker</title>
-<link rel="icon" type="image/gif" href="/api/fav-wake">
-<link rel="apple-touch-icon" href="/api/fav-typing">
+<link rel="icon" id="dfr-favicon" type="image/gif"
+      href="/assets/DFR-Typing.gif">
+<script>
+  const favicon = document.getElementById("dfr-favicon");
+  const workingBot = "/assets/DFR-Typing.gif";
+  const sleepingBot = "/assets/DFR-Sleeping.gif";
+  function updateBot() {
+    favicon.href = document.hidden || !document.hasFocus()
+      ? sleepingBot
+      : workingBot;
+  }
+  document.addEventListener("visibilitychange", updateBot);
+  window.addEventListener("focus", updateBot);
+  window.addEventListener("blur", updateBot);
+  updateBot();
+</script>
+<link rel="apple-touch-icon" href="/assets/DFR-Typing.gif">
 <meta name="theme-color" content="#b91c1c">
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--text:#14181f;--muted:#667085;--accent:#b91c1c;--border:#e4e7ec;--chip:#eef2f7}
@@ -210,23 +225,6 @@ $('addForm').addEventListener('submit',async ev=>{
 });
 // already logged in: open the app directly
 fetch('/api/entries').then(r=>{if(r.ok){$('login').classList.add('hidden');$('app').classList.remove('hidden');load();}});
-</script>
-<script>
-// Favicon bot: sleeps when the tab is inactive, wakes on return, then types
-(function(){
-  var link=document.querySelector('link[rel="icon"]');if(!link)return;
-  var timer=null;
-  function setFav(name){link.href='/api/fav-'+name+'?v='+Date.now();}
-  function wakeThenType(){
-    clearTimeout(timer);setFav('wake');
-    timer=setTimeout(function(){if(!document.hidden)setFav('typing');},6700);
-  }
-  document.addEventListener('visibilitychange',function(){
-    if(document.hidden){clearTimeout(timer);setFav('sleep');}
-    else wakeThenType();
-  });
-  wakeThenType();
-})();
 </script>
 </body>
 </html>
