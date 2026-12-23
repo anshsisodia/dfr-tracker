@@ -55,8 +55,8 @@ form.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}form .full{grid-co
     </header>
 
     <div class="card stats">
-      <div><div class="big" id="todayCount">0</div><label>Aaj</label></div>
-      <div><div class="num" id="monthCount">0</div><label>Is month</label></div>
+      <div><div class="big" id="todayCount">0</div><label>Today</label></div>
+      <div><div class="num" id="monthCount">0</div><label>This month</label></div>
       <div><div class="num" id="totalCount">0</div><label>Total</label></div>
     </div>
 
@@ -64,10 +64,10 @@ form.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}form .full{grid-co
 
     <div class="card">
       <div class="filters">
-        <input id="search" placeholder="Topic search karo…">
-        <select id="monthFilter"><option value="">Sab month</option></select>
-        <select id="typeFilter"><option value="">Sab content type</option></select>
-        <select id="pagesFilter" style="grid-column:1/-1"><option value="">Sab pages</option></select>
+        <input id="search" placeholder="Search topic…">
+        <select id="monthFilter"><option value="">All months</option></select>
+        <select id="typeFilter"><option value="">All content types</option></select>
+        <select id="pagesFilter" style="grid-column:1/-1"><option value="">All pages</option></select>
       </div>
       <div class="chips" id="typeChips"></div>
     </div>
@@ -77,13 +77,13 @@ form.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}form .full{grid-co
       <p class="note" id="writeNote"></p>
       <form class="grid" id="addForm">
         <div class="field full"><label for="fDate">DATE</label><input id="fDate" type="date" required></div>
-        <div class="field full"><label for="fTopic">TOPIC</label><input id="fTopic" placeholder="Topic likho *" required></div>
+        <div class="field full"><label for="fTopic">TOPIC</label><input id="fTopic" placeholder="Enter topic *" required></div>
         <div class="field"><label for="fType">CONTENT TYPE</label><select id="fType"><option>REEL</option><option>POST</option><option>ADS</option></select></div>
         <div class="field"><label for="fRole">ROLE</label><select id="fRole"><option>EDITED/DESIGNED</option><option>SCRIPT WRITING</option></select></div>
         <div class="field"><label for="fPages">PAGES</label><select id="fPages"><option>Hindi</option><option>Banaras</option><option>India</option><option>Education</option><option>Gurugram</option></select></div>
         <div class="field"><label for="fAction">ACTION</label><select id="fAction"><option>UPLOADED</option><option>NOT UPLOADED</option><option>EDITED</option><option>CANCEL</option></select></div>
         <div class="field full"><label for="fSocial">FACEBOOK / TWITTER / YOUTUBE</label><select id="fSocial"><option>UPLOAD</option><option>ALL</option><option value="">—</option></select></div>
-        <button class="full" type="submit">Entry add karo</button>
+        <button class="full" type="submit">Add entry</button>
       </form>
     </div>
 
@@ -104,7 +104,7 @@ function localEntries(){try{return JSON.parse(localStorage.dfr_local||'[]');}cat
 function dedupe(list){const seen=new Set(),out=[];for(const e of list){const k=[e.date,e.topic,e.contentType,e.role,e.pages,e.action,e.facebook,e.twitter,e.youtube].map(v=>String(v||'').trim().toLowerCase()).join('|');if(seen.has(k))continue;seen.add(k);out.push(e);}return out;}
 async function login(){
   const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('pw').value})});
-  if(!r.ok){const d=await r.json().catch(()=>({}));$('loginErr').textContent=d.error||'Login nahi hua.';return;}
+  if(!r.ok){const d=await r.json().catch(()=>({}));$('loginErr').textContent=d.error||'Login failed.';return;}
   $('login').classList.add('hidden');$('app').classList.remove('hidden');load();
 }
 $('loginBtn').onclick=login;
@@ -112,25 +112,25 @@ $('pw').addEventListener('keydown',e=>{if(e.key==='Enter')login();});
 async function load(){
   const r=await fetch('/api/entries');
   if(r.status===401){$('app').classList.add('hidden');$('login').classList.remove('hidden');return;}
-  if(!r.ok){toast('Data nahi aaya, Refresh try karo');return;}
+  if(!r.ok){toast('Could not load data. Try Refresh.');return;}
   const d=await r.json();
   sheetWrite=!!d.sheetWrite;
   entries=dedupe([...(d.entries||[]),...localEntries()]);
   $('asOf').textContent='Sheet sync: '+new Date(d.asOf).toLocaleString('en-IN');
-  $('writeNote').textContent=sheetWrite?'Entry sheet me bhi jayegi.':'Sheet write abhi connected nahi hai — entry is phone/browser me save hogi. README ke Apps Script steps se connect hoga.';
+  $('writeNote').textContent=sheetWrite?'Entries will also be saved to the sheet.':'Sheet write is not connected yet — entries will be saved in this browser only.';
   buildFilters();render();
 }
 $('refreshBtn').onclick=load;
 function buildFilters(){
   const months=[...new Set(entries.map(e=>{const d=parseDate(e.date);return d?d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'):'';}).filter(Boolean))].sort().reverse();
   const mf=$('monthFilter'),cur=mf.value;
-  mf.innerHTML='<option value="">Sab month</option>'+months.map(m=>`<option value="${m}">${m}</option>`).join('');mf.value=cur;
+  mf.innerHTML='<option value="">All months</option>'+months.map(m=>`<option value="${m}">${m}</option>`).join('');mf.value=cur;
   const types=[...new Set(entries.map(e=>e.contentType).filter(Boolean))].sort();
   const tf=$('typeFilter'),ct=tf.value;
-  tf.innerHTML='<option value="">Sab content type</option>'+types.map(t=>`<option>${esc(t)}</option>`).join('');tf.value=ct;
+  tf.innerHTML='<option value="">All content types</option>'+types.map(t=>`<option>${esc(t)}</option>`).join('');tf.value=ct;
   const pages=[...new Set(entries.map(e=>e.pages).filter(Boolean))].sort();
   const pf=$('pagesFilter'),cp=pf.value;
-  pf.innerHTML='<option value="">Sab pages</option>'+pages.map(t=>`<option>${esc(t)}</option>`).join('');pf.value=cp;
+  pf.innerHTML='<option value="">All pages</option>'+pages.map(t=>`<option>${esc(t)}</option>`).join('');pf.value=cp;
   $('typeChips').innerHTML=types.map(t=>`<button type="button" class="chip ${tf.value===t?'on':''}" data-t="${esc(t)}">${esc(t)}</button>`).join('');
   document.querySelectorAll('#typeChips .chip').forEach(c=>c.onclick=()=>{tf.value=tf.value===c.dataset.t?'':c.dataset.t;buildFilters();render();});
 }
@@ -156,18 +156,18 @@ function render(){
   $('chartDays').innerHTML=days.map(x=>`<div>${x.d.getDate()}</div>`).join('');
   // grouped list
   const list=filtered().slice().sort((a,b)=>(parseDate(b.date)||0)-(parseDate(a.date)||0));
-  const groups={};list.forEach(e=>{(groups[e.date||'Bina date']=groups[e.date||'Bina date']||[]).push(e);});
+  const groups={};list.forEach(e=>{(groups[e.date||'No date']=groups[e.date||'No date']||[]).push(e);});
   const dayName=d=>{const x=parseDate(d);return x?x.toLocaleDateString('en-IN',{weekday:'short'}):'';};
   $('list').innerHTML=Object.keys(groups).length?Object.entries(groups).map(([date,items])=>{
     const reels=items.filter(e=>e.contentType==='REEL').length,posts=items.filter(e=>e.contentType==='POST').length,ads=items.filter(e=>e.contentType==='ADS').length;
     const parts=[items.length+' entries'];if(reels)parts.push(reels+' reel');if(posts)parts.push(posts+' post');if(ads)parts.push(ads+' ads');
-    return `<div class="card day"><div class="dayhead"><h3>${esc(date)} · ${dayName(date)} <span class="sub2">${parts.join(', ')}</span></h3><button class="ghost" data-copy="${esc(date)}">List copy</button></div>
+    return `<div class="card day"><div class="dayhead"><h3>${esc(date)} · ${dayName(date)} <span class="sub2">${parts.join(', ')}</span></h3><button class="ghost" data-copy="${esc(date)}">Copy list</button></div>
     ${items.map(e=>{const idx=entries.indexOf(e);const social=[e.facebook&&'FB',e.twitter&&'X',e.youtube&&'YT'].filter(Boolean).join(' · ');
       return `<div class="entry"><span class="badge ${e.contentType==='POST'?'post':e.contentType==='ADS'?'ads':''}">${esc(e.contentType||'—')}</span>
       <div class="main"><div class="topic">${esc(e.topic)}</div>
       <div class="meta">${[e.pages,social,e.action].filter(Boolean).join(' · ')}</div></div>
-      <div class="acts"><button class="ghost" data-edit="${idx}">Badlo</button><button class="del" data-del="${idx}">Hatao</button></div></div>`;}).join('')}</div>`;}).join('')
-    :'<div class="card">Abhi koi entry nahi hai. Quick add se pehli entry daalo, ya sheet me rows bhar kar Refresh dabao.</div>';
+      <div class="acts"><button class="ghost" data-edit="${idx}">Edit</button><button class="del" data-del="${idx}">Delete</button></div></div>`;}).join('')}</div>`;}).join('')
+    :'<div class="card">No entries yet. Add the first one with Quick add, or fill rows in the sheet and press Refresh.</div>';
   document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copyDay(b.dataset.copy,groups[b.dataset.copy]));
   document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>startEdit(entries[+b.dataset.edit]));
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>deleteEntry(entries[+b.dataset.del]));
@@ -178,21 +178,21 @@ function startEdit(e){
   const d=parseDate(e.date);if(d)$('fDate').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   $('fTopic').value=e.topic||'';$('fType').value=e.contentType||'REEL';$('fRole').value=e.role||'EDITED/DESIGNED';
   $('fPages').value=e.pages||'Hindi';$('fAction').value=e.action||'UPLOADED';$('fSocial').value=e.facebook||'UPLOAD';
-  document.querySelector('#addForm button[type=submit]').textContent='Badlaav save karo';
+  document.querySelector('#addForm button[type=submit]').textContent='Save changes';
   $('addForm').scrollIntoView({behavior:'smooth'});$('fTopic').focus();
 }
 async function deleteEntry(e){
-  if(!confirm('Ye entry hata du?\n'+e.topic))return;
+  if(!confirm('Delete this entry?\n'+e.topic))return;
   if(sheetWrite&&e.row){
     const r=await fetch('/api/entries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'delete',row:e.row,entry:e})});
-    if(r.ok){toast('Entry hat gayi');load();return;}
+    if(r.ok){toast('Entry deleted');load();return;}
   }
-  toast('Entry nahi hati, Refresh karke try karo');
+  toast('Could not delete. Refresh and try again.');
 }
 async function copyDay(date,items){
   const lines=[`DFR — ${date} (${items.length})`,'',...items.map((e,i)=>`${i+1}. ${e.topic}${e.contentType?' ['+e.contentType+']':''}${e.pages?' — '+e.pages:''}${e.action?' — '+e.action:''}`)];
-  try{await navigator.clipboard.writeText(lines.join('\n'));toast('Copy ho gaya — WhatsApp me paste karo');}
-  catch(e){toast('Copy nahi hua');}
+  try{await navigator.clipboard.writeText(lines.join('\n'));toast('Copied — paste it in WhatsApp');}
+  catch(e){toast('Copy failed');}
 }
 ['search','monthFilter','typeFilter','pagesFilter'].forEach(id=>$(id).addEventListener('input',()=>{buildFilters();render();}));
 (()=>{const d=new Date();$('fDate').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');})();
@@ -202,13 +202,13 @@ $('addForm').addEventListener('submit',async ev=>{
   if(!entry.topic)return;
   if(sheetWrite){
     const r=await fetch('/api/entries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(editingRow?{action:'update',row:editingRow,entry}:{entry})});
-    if(r.ok){toast(editingRow?'Badlaav save ho gaya':'Entry sheet me chali gayi');editingRow=null;document.querySelector('#addForm button[type=submit]').textContent='Entry add karo';$('fTopic').value='';load();return;}
-    toast('Sheet me nahi gayi — phone me save kar raha hu');
+    if(r.ok){toast(editingRow?'Changes saved':'Entry saved to the sheet');editingRow=null;document.querySelector('#addForm button[type=submit]').textContent='Add entry';$('fTopic').value='';load();return;}
+    toast('Could not save to the sheet — saving in this browser');
   }
   const local=localEntries();local.push(entry);localStorage.dfr_local=JSON.stringify(local);
-  entries=dedupe([...entries,entry]);$('fTopic').value='';buildFilters();render();toast('Entry add ho gayi');
+  entries=dedupe([...entries,entry]);$('fTopic').value='';buildFilters();render();toast('Entry added');
 });
-// pehle se login hai toh seedha app
+// already logged in: open the app directly
 fetch('/api/entries').then(r=>{if(r.ok){$('login').classList.add('hidden');$('app').classList.remove('hidden');load();}});
 </script>
 </body>
