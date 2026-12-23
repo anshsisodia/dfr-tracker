@@ -110,6 +110,14 @@ input:focus,select:focus{border-color:rgba(239,68,68,.65);box-shadow:0 0 0 4px r
 .menu button{display:block;width:100%;text-align:left;background:transparent;color:var(--text);box-shadow:none;border:0;border-radius:10px;padding:9px 12px;font-size:14px}
 .menu button:hover{background:rgba(128,140,160,.16)}
 .menu .del{color:#dc2626}
+.hoveracts{display:none;gap:6px}
+@media(hover:hover) and (pointer:fine){
+  .acts .dots,.acts .menu{display:none!important}
+  .hoveracts{display:flex;opacity:0;transform:translateX(6px);transition:opacity .18s ease,transform .18s ease;pointer-events:none}
+  .entry:hover .hoveracts,.entry:focus-within .hoveracts{opacity:1;transform:none;pointer-events:auto}
+  .hoveracts button{padding:6px 12px;font-size:13px}
+  .hoveracts .del{color:#dc2626}
+}
 </style>
 </head>
 <body>
@@ -239,7 +247,7 @@ function render(){
       return `<div class="entry"><span class="badge ${e.contentType==='POST'?'post':e.contentType==='ADS'?'ads':''}">${esc(e.contentType||'—')}</span>
       <div class="main"><div class="topic">${esc(e.topic)}</div>
       <div class="meta">${e.action==='AFTER 6 PM'?'<span class="tag" style="background:#fef3c7;color:#92400e;font-weight:700">🕕 After 6 PM</span>':''}${[e.pages,social,e.action==='AFTER 6 PM'?'':e.action].filter(Boolean).join(' · ')}</div></div>
-      <div class="acts"><button class="ghost dots" data-dots aria-label="More options">⋯</button><div class="menu"><button data-edit="${idx}">✏️ Edit</button><button class="del" data-del="${idx}">🗑️ Delete</button></div></div></div>`;}).join('')}</div>`;}).join('')
+      <div class="acts"><span class="hoveracts"><button class="ghost" data-edit="${idx}">Edit</button><button class="ghost del" data-del="${idx}">Delete</button></span><button class="ghost dots" data-dots aria-label="More options">⋯</button><div class="menu"><button data-edit="${idx}">✏️ Edit</button><button class="del" data-del="${idx}">🗑️ Delete</button></div></div></div>`;}).join('')}</div>`;}).join('')
     :'<div class="card">No entries yet. Add the first one with Quick add, or fill rows in the sheet and press Refresh.</div>';
   document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copyDay(b.dataset.copy,groups[b.dataset.copy]));
   document.querySelectorAll('[data-dots]').forEach(b=>b.onclick=e=>{e.stopPropagation();const m=b.nextElementSibling;const was=m.classList.contains('open');document.querySelectorAll('.menu.open').forEach(x=>x.classList.remove('open'));if(!was)m.classList.add('open');});
