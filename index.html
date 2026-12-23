@@ -77,19 +77,20 @@ form.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}form .full{grid-co
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:999px;display:none;z-index:9}
 .hidden{display:none}.note{font-size:13px;color:var(--muted)}
 @media(max-width:520px){.stats .big{font-size:36px}form.grid{grid-template-columns:1fr}}
+.logo{height:42px;width:auto;display:block}.logo-login{height:auto;width:min(280px,80%);margin:4px 0 8px}.logo-dark{display:none}body.dark .logo-dark{display:block}body.dark .logo-light{display:none}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div id="login" class="card">
-    <h1>DFR Tracker</h1><p class="sub">Daily Field Report — private</p>
+    <img class="logo logo-login logo-light" src="/api/logo-light" alt="DFR Tracker"><img class="logo logo-login logo-dark" src="/api/logo-dark" alt="DFR Tracker"><p class="sub">Daily Field Report — private</p>
     <p><input id="pw" type="password" placeholder="Password" autocomplete="current-password"></p>
     <p class="err" id="loginErr"></p>
     <button id="loginBtn" style="width:100%">Login</button>
   </div>
 
   <div id="app" class="hidden">
-    <header><div><h1>DFR Tracker</h1><div class="sub" id="asOf"></div></div>
+    <header><div><img class="logo logo-light" src="/api/logo-light" alt="DFR Tracker"><img class="logo logo-dark" src="/api/logo-dark" alt="DFR Tracker"><div class="sub" id="asOf"></div></div>
       <div style="display:flex;gap:8px"><button class="ghost" id="themeBtn">🌙</button><button class="ghost" id="refreshBtn">↻ Refresh</button></div>
     </header>
 
