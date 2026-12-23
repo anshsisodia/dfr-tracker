@@ -211,5 +211,26 @@ $('addForm').addEventListener('submit',async ev=>{
 // already logged in: open the app directly
 fetch('/api/entries').then(r=>{if(r.ok){$('login').classList.add('hidden');$('app').classList.remove('hidden');load();}});
 </script>
+<script>
+// Animated favicon: the cat sits and spins
+(function(){
+  var link=document.querySelector('link[rel="icon"]');if(!link)return;
+  var img=new Image();
+  img.onload=function(){
+    var c=document.createElement('canvas');c.width=c.height=64;
+    var x=c.getContext('2d');var angle=0;
+    setInterval(function(){
+      if(document.hidden)return;
+      angle+=0.12;
+      var bob=Math.sin(angle*2)*3;
+      x.clearRect(0,0,64,64);
+      x.save();x.translate(32,32+bob);x.rotate(angle);
+      x.drawImage(img,-26,-26,52,52);x.restore();
+      link.href=c.toDataURL('image/png');
+    },80);
+  };
+  img.src=link.href;
+})();
+</script>
 </body>
 </html>
