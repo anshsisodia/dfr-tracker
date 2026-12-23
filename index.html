@@ -34,7 +34,13 @@
       clearInterval(timer);timer=setInterval(draw,100);
     }
     function updateBot(){
-      setState(document.hidden||!document.hasFocus()?"sleep":"typing");
+      if(document.hidden){
+        // Hidden tab: JS timers pause, so use the animated GIF directly
+        current="sleep";clearInterval(timer);
+        favicon.href="/assets/DFR-Sleeping.gif?v="+Date.now();
+      }else{
+        setState(!document.hasFocus()?"sleep":"typing");
+      }
     }
     document.addEventListener("visibilitychange",updateBot);
     window.addEventListener("focus",updateBot);
