@@ -15,32 +15,29 @@
       typing:{src:"/api/fav-typing-frames?v=2",frames:40,cols:8},
       sleep:{src:"/api/fav-sleep-frames?v=2",frames:20,cols:5}
     };
-    var images={},current=null,frame=0,timer=null;
+    var images={},current=null,frame=0,timer=null,startedAt=0;
     Object.keys(states).forEach(function(k){var im=new Image();im.src=states[k].src;images[k]=im;});
     var canvas=document.createElement("canvas");canvas.width=canvas.height=64;
     var ctx=canvas.getContext("2d");
     function draw(){
       var st=states[current],im=images[current];
+      frame=Math.floor((Date.now()-startedAt)/100)%st.frames;
       if(im.complete&&im.naturalWidth){
         ctx.clearRect(0,0,64,64);
         ctx.drawImage(im,(frame%st.cols)*64,Math.floor(frame/st.cols)*64,64,64,0,0,64,64);
         favicon.href=canvas.toDataURL("image/png");
       }
-      frame=(frame+1)%st.frames;
     }
     function setState(name){
       if(current===name)return;
-      current=name;frame=0;draw();
+      current=name;frame=0;startedAt=Date.now();draw();
       clearInterval(timer);timer=setInterval(draw,100);
     }
     function updateBot(){
-      if(document.hidden){
-        // Hidden tab: JS timers pause, so use the animated GIF directly
-        current="sleep";clearInterval(timer);
-        favicon.href="/assets/DFR-Sleeping.gif?v="+Date.now();
-      }else{
-        setState(!document.hasFocus()?"sleep":"typing");
-      }
+      // Keep the frame timer running even when hidden: Chrome throttles it to
+      // about 1 tick/sec, and elapsed-time framing makes each tick jump to the
+      // correct sleeping pose, so the bot visibly moves in the background tab.
+      setState(document.hidden||!document.hasFocus()?"sleep":"typing");
     }
     document.addEventListener("visibilitychange",updateBot);
     window.addEventListener("focus",updateBot);
