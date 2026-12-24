@@ -243,7 +243,7 @@ function render(){
     const reels=items.filter(e=>e.contentType==='REEL').length,posts=items.filter(e=>e.contentType==='POST').length,ads=items.filter(e=>e.contentType==='ADS').length;
     const parts=[items.length+' entries'];if(reels)parts.push(reels+' reel');if(posts)parts.push(posts+' post');if(ads)parts.push(ads+' ads');
     return `<div class="card day"><div class="dayhead"><h3>${esc(date)} · ${dayName(date)} <span class="sub2">${parts.join(', ')}</span></h3><button class="ghost" data-copy="${esc(date)}">Copy list</button></div>
-    ${items.map(e=>{const idx=entries.indexOf(e);const social=[e.facebook&&'FB',e.twitter&&'X',e.youtube&&'YT'].filter(Boolean).join(' · ');
+    ${items.map(e=>{const idx=entries.indexOf(e);const social=(e.pages==='Education'||e.pages==='Gurugram')?'':[e.facebook&&'FB',e.twitter&&'X',e.youtube&&'YT'].filter(Boolean).join(' · ');
       return `<div class="entry"><span class="badge ${e.contentType==='POST'?'post':e.contentType==='ADS'?'ads':''}">${esc(e.contentType||'—')}</span>
       <div class="main"><div class="topic">${esc(e.topic)}</div>
       <div class="meta">${e.action==='AFTER 6 PM'?'<span class="tag" style="background:#fef3c7;color:#92400e;font-weight:700">🕕 After 6 PM</span>':''}${[e.pages,social,e.action==='AFTER 6 PM'?'':e.action].filter(Boolean).join(' · ')}</div></div>
@@ -280,7 +280,7 @@ async function copyDay(date,items){
 (()=>{const d=new Date();$('fDate').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');})();
 $('addForm').addEventListener('submit',async ev=>{
   ev.preventDefault();
-  const dv=$('fDate').value;const entry={date:dv?dv.split('-').reverse().join('-'):fmt(new Date()),topic:$('fTopic').value.trim(),contentType:$('fType').value,role:$('fRole').value,pages:$('fPages').value,action:$('fAfter6').checked?'AFTER 6 PM':$('fAction').value,facebook:$('fSocial').value,twitter:$('fSocial').value,youtube:$('fSocial').value};
+  const dv=$('fDate').value;const entry={date:dv?dv.split('-').reverse().join('-'):fmt(new Date()),topic:$('fTopic').value.trim(),contentType:$('fType').value,role:$('fRole').value,pages:$('fPages').value,action:$('fAfter6').checked?'AFTER 6 PM':$('fAction').value,facebook:($('fPages').value==='Education'||$('fPages').value==='Gurugram')?'':$('fSocial').value,twitter:($('fPages').value==='Education'||$('fPages').value==='Gurugram')?'':$('fSocial').value,youtube:($('fPages').value==='Education'||$('fPages').value==='Gurugram')?'':$('fSocial').value};
   if(!entry.topic)return;
   if(sheetWrite){
     const r=await fetch('/api/entries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(editingRow?{action:'update',row:editingRow,entry}:{entry})});
@@ -293,6 +293,8 @@ $('addForm').addEventListener('submit',async ev=>{
 // already logged in: open the app directly
 fetch('/api/entries').then(r=>{if(r.ok){$('login').classList.add('hidden');$('app').classList.remove('hidden');load();}});
 document.addEventListener('click',function closeMenus(){document.querySelectorAll('.menu.open').forEach(x=>x.classList.remove('open'));});
+function syncSocial(){const noUp=$('fPages').value==='Education'||$('fPages').value==='Gurugram';$('fSocial').disabled=noUp;$('fSocial').title=noUp?'Education/Gurugram ke uploader koi aur hain — UPLOAD nahi dikhega':'';}
+$('fPages').addEventListener('change',syncSocial);syncSocial();
 </script>
 <script src="/assets/Ruby-Hop.js" defer></script>
 </body>
