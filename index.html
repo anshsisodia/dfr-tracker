@@ -273,7 +273,7 @@ function render(){
     ${items.map(e=>{const idx=entries.indexOf(e);const social=(e.pages==='Education'||e.pages==='Gurugram')?'':[e.facebook&&'FB',e.twitter&&'X',e.youtube&&'YT'].filter(Boolean).join(' · ');
       return `<div class="entry"><span class="badge ${e.contentType==='POST'?'post':e.contentType==='ADS'?'ads':''}">${esc(e.contentType||'—')}</span>
       <div class="main"><div class="topic">${esc(e.topic)}</div>
-      <div class="meta">${e.action==='AFTER 6 PM'?'<span class="tag" style="background:#fef3c7;color:#92400e;font-weight:700">🕕 After 6 PM</span>':''}${[e.pages,social,e.action==='AFTER 6 PM'?'':e.action].filter(Boolean).join(' · ')}</div></div>
+      <div class="meta">${e.action==='AFTER 6 PM'?'<span class="tag" style="background:#fef3c7;color:#92400e;font-weight:700">🕕 After 6 PM</span>':''}${[e.pages,social,e.role].filter(Boolean).join(' · ')}</div></div>
       <div class="acts"><span class="hoveracts"><button class="ghost" data-edit="${idx}">Edit</button><button class="ghost del" data-del="${idx}">Delete</button></span><button class="ghost dots" data-dots aria-label="More options">⋯</button><div class="menu"><button data-edit="${idx}">✏️ Edit</button><button class="del" data-del="${idx}">🗑️ Delete</button></div></div></div>`;}).join('')}</div>`;}).join('')
     :'<div class="card">No entries yet. Add the first one with Quick add, or fill rows in the sheet and press Refresh.</div>';
   document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copyDay(b.dataset.copy,groups[b.dataset.copy]));
