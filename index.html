@@ -145,6 +145,32 @@ header{margin-bottom:4px}
 @media(prefers-reduced-transparency:reduce){header,.card,button.ghost,.chip,.menu,.toast,input,select{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--card)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(prefers-contrast:more){:root{--content-card:#fff;--lg-regular:rgba(255,255,255,.92)}body.dark{--content-card:#14181f;--lg-regular:rgba(20,24,32,.94)}}
+
+/* Example style (Ansh screenshots 2026-12-24): big rounded glass, 4 stats, stacked graph */
+.wrap{max-width:980px}
+.stats4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:14px 0}
+.stats4 .stat{margin:0;text-align:center;padding:22px 10px;border-radius:26px}
+.stats4 .big{font-size:46px;font-weight:800;color:#e11d1d;line-height:1}
+.stats4 .num{font-size:38px;font-weight:800;line-height:1}
+.stats4 label{display:block;margin-top:8px;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.stats4 .today{background:linear-gradient(150deg,rgba(225,29,29,.20),var(--content-card) 65%)}
+.card{border-radius:26px}
+.graphhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.segmented{display:flex;background:rgba(128,140,160,.18);border-radius:999px;padding:3px}
+.segmented button{background:transparent;color:var(--muted);box-shadow:none;padding:7px 16px;font-size:14px;font-weight:600}
+.segmented button.on{background:var(--content-card);color:var(--text);box-shadow:0 2px 10px rgba(20,24,40,.18),inset 0 1px 0 var(--specular)}
+.legend{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:13px;font-weight:600}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.chart{align-items:flex-end;height:150px;gap:6px}
+.barwrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;cursor:pointer;min-width:0}
+.barnum{font-size:12px;font-weight:700;margin-bottom:4px}
+.bar{width:100%;max-width:44px;display:flex;flex-direction:column;justify-content:flex-end;border-radius:12px 12px 6px 6px;overflow:hidden;background:transparent;box-shadow:none}
+.seg-reel{background:linear-gradient(180deg,#fbbf24,#f59e0b)}
+.seg-post{background:linear-gradient(180deg,#ef4444,#dc2626)}
+.days div{font-size:11px;white-space:nowrap;overflow:hidden}
+.filters input,.filters select{border-radius:999px;padding:12px 18px}
+#themeBtn{border-radius:999px;min-width:64px}
+@media(max-width:640px){.stats4{grid-template-columns:1fr 1fr}.stats4 .big{font-size:38px}.stats4 .num{font-size:32px}.days div{font-size:9px}}
 </style>
 </head>
 <body>
@@ -161,13 +187,17 @@ header{margin-bottom:4px}
       <div style="display:flex;gap:8px"><a href="/api/sheet" target="_blank" rel="noopener"><button class="ghost" type="button">📊 Sheet</button></a><button class="ghost" id="themeBtn">🌙</button><button class="ghost" id="refreshBtn">↻ Refresh</button></div>
     </header>
 
-    <div class="card stats">
-      <div><div class="big" id="todayCount">0</div><label>Today</label></div>
-      <div><div class="num" id="monthCount">0</div><label>This month</label></div>
-      <div><div class="num" id="totalCount">0</div><label>Total</label></div>
+    <div class="stats4">
+      <div class="card stat today"><div class="big" id="todayCount">0</div><label>Today's entries</label></div>
+      <div class="card stat"><div class="num" id="totalCount">0</div><label>Total entries</label></div>
+      <div class="card stat"><div class="num" id="postCount">0</div><label>Post</label></div>
+      <div class="card stat"><div class="num" id="reelCount">0</div><label>Reel</label></div>
     </div>
+    <div class="hidden" id="monthCount"></div>
 
-    <div class="card" data-ruby-graph><b>Last 14 days</b><div class="chart" id="chart"></div><div class="days" id="chartDays"></div></div>
+    <div class="card graphcard" data-ruby-graph><div class="graphhead"><b>📊 DAILY GRAPH</b><div class="segmented" id="rangeSeg"><button type="button" data-range="7">7 days</button><button type="button" data-range="14" class="on">14 days</button><button type="button" data-range="30">30 days</button></div></div>
+    <div class="legend"><span><i style="background:#e11d1d"></i>POST</span><span><i style="background:#f59e0b"></i>REEL</span><span class="note">Tap a bar to see that day below</span></div>
+    <div class="chart" id="chart"></div><div class="days" id="chartDays"></div><div class="note" id="chartSummary" style="margin-top:8px"></div></div>
 
     <div class="card">
       <div class="filters">
@@ -256,12 +286,16 @@ function render(){
   const now=new Date(),today=fmt(now),monthKey=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
   $('todayCount').textContent=entries.filter(e=>e.date===today).length;
   $('monthCount').textContent=entries.filter(e=>{const d=parseDate(e.date);return d&&d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')===monthKey;}).length;
-  $('totalCount').textContent=entries.length;
+  $('totalCount').textContent=entries.length;$('postCount').textContent=entries.filter(e=>e.contentType==='POST').length;$('reelCount').textContent=entries.filter(e=>e.contentType==='REEL').length;
   // chart
-  const days=[];for(let i=13;i>=0;i--){const d=new Date(now);d.setDate(now.getDate()-i);days.push({d,key:fmt(d),n:entries.filter(e=>e.date===fmt(d)).length});}
+  const range=window.__range||14;
+  const days=[];for(let i=range-1;i>=0;i--){const d=new Date(now);d.setDate(now.getDate()-i);const k=fmt(d);days.push({d,key:k,n:entries.filter(e=>e.date===k).length,post:entries.filter(e=>e.date===k&&e.contentType==='POST').length,reel:entries.filter(e=>e.date===k&&e.contentType!=='POST').length});}
   const max=Math.max(1,...days.map(x=>x.n));
-  $('chart').innerHTML=days.map(x=>`<div class="bar" style="height:${Math.max(3,x.n/max*90)}px"><span>${x.n||''}</span></div>`).join('');
-  $('chartDays').innerHTML=days.map(x=>`<div>${x.d.getDate()}</div>`).join('');
+  $('chart').innerHTML=days.map(x=>`<div class="barwrap" data-day="${x.key}" title="${x.key}: ${x.n}"><span class="barnum">${x.n||''}</span><div class="bar" style="height:${Math.max(4,x.n/max*92)}px"><div class="seg-reel" style="height:${x.n?x.reel/x.n*100:0}%"></div><div class="seg-post" style="height:${x.n?x.post/x.n*100:0}%"></div></div></div>`).join('');
+  $('chartDays').innerHTML=days.map((x,i)=>`<div>${i===days.length-1?'Today':x.d.getDate()+' '+x.d.toLocaleDateString('en-IN',{month:'short'})}</div>`).join('');
+  const tot=days.reduce((a,x)=>a+x.n,0),best=days.reduce((a,x)=>x.n>a.n?x:a,days[0]);
+  $('chartSummary').textContent='Total '+tot+' entries · Daily average '+(tot/range).toFixed(1)+' · Highest: '+best.key+' ('+best.n+')';
+  document.querySelectorAll('.barwrap').forEach(b=>b.onclick=()=>{const el=[...document.querySelectorAll('.dayhead h3')].find(h=>h.textContent.includes(b.dataset.day));if(el)el.scrollIntoView({behavior:'smooth',block:'center'});});
   // grouped list
   const list=filtered().slice().sort((a,b)=>(parseDate(b.date)||0)-(parseDate(a.date)||0));
   const groups={};list.forEach(e=>{(groups[e.date||'No date']=groups[e.date||'No date']||[]).push(e);});Object.values(groups).forEach(items=>items.sort((a,b)=>(a.action==='AFTER 6 PM'?1:0)-(b.action==='AFTER 6 PM'?1:0)));
@@ -303,6 +337,7 @@ async function copyDay(date,items){
   try{await navigator.clipboard.writeText(lines.join('\n'));toast('Copied — paste it in WhatsApp');}
   catch(e){toast('Copy failed');}
 }
+document.querySelectorAll('#rangeSeg button').forEach(b=>b.onclick=()=>{window.__range=+b.dataset.range;document.querySelectorAll('#rangeSeg button').forEach(x=>x.classList.toggle('on',x===b));render();});
 ['search','monthFilter','typeFilter','pagesFilter'].forEach(id=>$(id).addEventListener('input',()=>{buildFilters();render();}));
 (()=>{const d=new Date();$('fDate').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');})();
 $('addForm').addEventListener('submit',async ev=>{
