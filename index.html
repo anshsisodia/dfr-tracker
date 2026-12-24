@@ -118,6 +118,33 @@ input:focus,select:focus{border-color:rgba(239,68,68,.65);box-shadow:0 0 0 4px r
   .hoveracts button{padding:6px 12px;font-size:13px}
   .hoveracts .del{color:#dc2626}
 }
+
+/* Apple HIG Liquid Glass — regular variant, functional layer only */
+:root{--lg-regular:rgba(255,255,255,.58);--lg-tint:rgba(255,255,255,.34);--content-card:rgba(255,255,255,.82);--specular:rgba(255,255,255,.95)}
+body.dark{--lg-regular:rgba(30,34,44,.58);--lg-tint:rgba(255,255,255,.08);--content-card:rgba(24,28,38,.86);--specular:rgba(255,255,255,.55)}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+h1,.stats .big,.stats .num{font-family:-apple-system,"SF Pro Display",system-ui,sans-serif;letter-spacing:-.03em}
+/* Content layer: standard material, more opaque for legibility (Apple: no glass in content layer) */
+.card{background:var(--content-card);-webkit-backdrop-filter:blur(28px) saturate(160%);backdrop-filter:blur(28px) saturate(160%)}
+/* Functional layer: floating Liquid Glass controls */
+header,button.ghost,.chip,.menu,.toast,input,select{position:relative}
+header{background:var(--lg-regular);-webkit-backdrop-filter:blur(28px) saturate(190%) brightness(1.06);backdrop-filter:blur(28px) saturate(190%) brightness(1.06);border-radius:22px;box-shadow:0 12px 40px rgba(20,24,40,.16),inset 0 1px 0 var(--specular),inset 1px 0 0 rgba(255,255,255,.35),inset -1px 0 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(255,255,255,.18)}
+/* Specular rim: bright upper-left, faint sides, brighter lower-right — uneven like real glass */
+header::before,.menu::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(135deg,var(--specular),rgba(255,255,255,.18) 38%,rgba(255,255,255,.05) 58%,rgba(255,255,255,.55));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+button.ghost,.chip{background:var(--lg-regular);-webkit-backdrop-filter:blur(20px) saturate(190%);backdrop-filter:blur(20px) saturate(190%);box-shadow:0 4px 18px rgba(20,24,40,.12),inset 0 1px 0 var(--specular),inset 0 -1px 0 rgba(255,255,255,.15);transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s ease}
+button.ghost:hover,.chip:hover{transform:translateY(-1px) scale(1.02)}
+button:active{transform:scale(.96)}
+.menu{background:var(--lg-regular);-webkit-backdrop-filter:blur(30px) saturate(200%);backdrop-filter:blur(30px) saturate(200%);border-radius:18px;transform-origin:top right}
+.menu.open{animation:lg-pop .22s cubic-bezier(.34,1.56,.64,1)}
+@keyframes lg-pop{from{opacity:0;transform:scale(.86) translateY(-6px)}to{opacity:1;transform:none}}
+.toast{border-radius:999px;background:var(--lg-regular);-webkit-backdrop-filter:blur(24px) saturate(200%);backdrop-filter:blur(24px) saturate(200%)}
+input,select{border-radius:14px;background:var(--lg-tint)}
+/* Scroll edge effect under sticky header */
+header{margin-bottom:4px}
+/* Accessibility: Reduce Transparency / Motion fallbacks like Apple */
+@media(prefers-reduced-transparency:reduce){header,.card,button.ghost,.chip,.menu,.toast,input,select{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--card)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(prefers-contrast:more){:root{--content-card:#fff;--lg-regular:rgba(255,255,255,.92)}body.dark{--content-card:#14181f;--lg-regular:rgba(20,24,32,.94)}}
 </style>
 </head>
 <body>
@@ -295,6 +322,7 @@ fetch('/api/entries').then(r=>{if(r.ok){$('login').classList.add('hidden');$('ap
 document.addEventListener('click',function closeMenus(){document.querySelectorAll('.menu.open').forEach(x=>x.classList.remove('open'));});
 function syncSocial(){const noUp=$('fPages').value==='Education'||$('fPages').value==='Gurugram';$('fSocial').disabled=noUp;$('fSocial').title=noUp?'Education/Gurugram ke uploader koi aur hain — UPLOAD nahi dikhega':'';}
 $('fPages').addEventListener('change',syncSocial);syncSocial();
+(function(){var h=document.querySelector('header');if(!h)return;h.addEventListener('pointermove',function(e){var r=h.getBoundingClientRect();h.style.background='radial-gradient(320px circle at '+(e.clientX-r.left)+'px '+(e.clientY-r.top)+'px, rgba(255,255,255,.35), transparent 60%), var(--lg-regular)';});h.addEventListener('pointerleave',function(){h.style.background='';});})();
 </script>
 <script src="/assets/Ruby-Hop.js" defer></script>
 </body>
