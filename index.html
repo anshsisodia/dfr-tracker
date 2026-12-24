@@ -186,7 +186,7 @@ header{margin-bottom:4px}
         <div class="field full"><label for="fDate">DATE</label><input id="fDate" type="date" required></div>
         <div class="field full"><label for="fTopic">TOPIC</label><input id="fTopic" placeholder="Enter topic *" required></div>
         <div class="field"><label for="fType">CONTENT TYPE</label><select id="fType"><option>REEL</option><option>POST</option><option>ADS</option></select></div>
-        <div class="field"><label for="fRole">ROLE</label><select id="fRole"><option>EDITED/DESIGNED</option><option>SCRIPT WRITING</option></select></div>
+        <div class="field"><label for="fRole">ROLE</label><select id="fRole"><option>EDITED</option><option>DESIGNED</option><option>SCRIPT WRITING</option></select></div>
         <div class="field"><label for="fPages">PAGES</label><select id="fPages"><option>Hindi</option><option>Banaras</option><option>India</option><option>Education</option><option>Gurugram</option></select></div>
         <div class="field"><label for="fAction">ACTION</label><select id="fAction"><option>UPLOADED</option><option>NOT UPLOADED</option><option>EDITED</option><option>CANCEL</option></select></div>
         <div class="field full"><label style="display:flex;align-items:center;gap:10px;text-transform:none;font-size:15px;color:var(--text)"><input type="checkbox" id="fAfter6" style="width:22px;height:22px;accent-color:#b91c1c"> After 6 PM (scheduled for today evening)</label></div>
@@ -285,7 +285,7 @@ let editingRow=null;
 function startEdit(e){
   editingRow=e.row||null;
   const d=parseDate(e.date);if(d)$('fDate').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  $('fTopic').value=e.topic||'';$('fType').value=e.contentType||'REEL';$('fRole').value=e.role||'EDITED/DESIGNED';
+  $('fTopic').value=e.topic||'';$('fType').value=e.contentType||'REEL';$('fRole').value=['EDITED','DESIGNED','SCRIPT WRITING'].includes(e.role)?e.role:'EDITED';
   $('fPages').value=e.pages||'Hindi';$('fAfter6').checked=e.action==='AFTER 6 PM';$('fAction').value=e.action==='AFTER 6 PM'?'UPLOADED':(e.action||'UPLOADED');$('fSocial').value=e.facebook||'UPLOAD';
   document.querySelector('#addForm button[type=submit]').textContent='Save changes';
   $('addForm').scrollIntoView({behavior:'smooth'});$('fTopic').focus();
