@@ -299,7 +299,7 @@ async function deleteEntry(e){
   toast('Could not delete. Refresh and try again.');
 }
 async function copyDay(date,items){
-  const lines=[`DFR — ${date} (${items.length})`,'',...items.map((e,i)=>`${i+1}. ${e.topic}${e.contentType?' ['+e.contentType+']':''}${e.role?' — '+e.role:''}${e.pages?' — '+e.pages:''}${e.action?' — '+e.action:''}`)];
+  const lines=['Daily Field Report','','Name: Rana Anshuman Singh','Date: '+date,'',...items.map((e,i)=>`${i+1}. ${e.topic}${e.contentType?' ['+e.contentType+']':''}${e.role?' — '+e.role:''}${e.pages?' — '+e.pages+' Page':''}`)];
   try{await navigator.clipboard.writeText(lines.join('\n'));toast('Copied — paste it in WhatsApp');}
   catch(e){toast('Copy failed');}
 }
