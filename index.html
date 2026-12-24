@@ -146,6 +146,14 @@ header{margin-bottom:4px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(prefers-contrast:more){:root{--content-card:#fff;--lg-regular:rgba(255,255,255,.92)}body.dark{--content-card:#14181f;--lg-regular:rgba(20,24,32,.94)}}
 </style>
+
+<style>
+:root{color-scheme:light}
+html[data-theme="dark"]{color-scheme:dark}
+select option{background:#ffffff;color:#111827}
+html[data-theme="dark"] select option{background:#1c2433;color:#f3f6fb}
+html[data-theme="dark"] select option:checked{background:#2563eb;color:#ffffff}
+</style>
 </head>
 <body>
 <div class="wrap">
