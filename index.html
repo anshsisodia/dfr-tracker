@@ -194,9 +194,8 @@ html[data-theme="dark"] select option:checked{background:#2563eb;color:#ffffff}
         <div class="field full"><label for="fDate">DATE</label><input id="fDate" type="date" required></div>
         <div class="field full"><label for="fTopic">TOPIC</label><input id="fTopic" placeholder="Enter topic *" required></div>
         <div class="field"><label for="fType">CONTENT TYPE</label><select id="fType"><option>REEL</option><option>POST</option><option>ADS</option></select></div>
-        <div class="field"><label for="fRole">ROLE</label><select id="fRole"><option>EDITED</option><option>DESIGNED</option><option>SCRIPT WRITING</option></select></div>
+        <div class="field"><label for="fRole">ROLE/ACTION</label><select id="fRole"><option>EDITED &amp; UPLOADED</option><option>UPLOADED</option><option>DESIGNED</option><option>SCRIPT WRITING</option></select></div>
         <div class="field"><label for="fPages">PAGES</label><select id="fPages"><option>Hindi</option><option>Banaras</option><option>India</option><option>Education</option><option>Gurugram</option></select></div>
-        <div class="field"><label for="fAction">ACTION</label><select id="fAction"><option>UPLOADED</option><option>NOT UPLOADED</option><option>EDITED</option><option>CANCEL</option></select></div>
         <div class="field full"><label style="display:flex;align-items:center;gap:10px;text-transform:none;font-size:15px;color:var(--text)"><input type="checkbox" id="fAfter6" style="width:22px;height:22px;accent-color:#b91c1c"> After 6 PM (scheduled for today evening)</label></div>
         <div class="field full"><label for="fSocial">FACEBOOK / TWITTER / YOUTUBE</label><select id="fSocial"><option>UPLOAD</option><option>ALL</option><option value="">—</option></select></div>
         <button class="full" type="submit">Add entry</button>
@@ -281,7 +280,7 @@ function render(){
     ${items.map(e=>{const idx=entries.indexOf(e);const social=(e.pages==='Education'||e.pages==='Gurugram')?'':[e.facebook&&'FB',e.twitter&&'X',e.youtube&&'YT'].filter(Boolean).join(' · ');
       return `<div class="entry"><span class="badge ${e.contentType==='POST'?'post':e.contentType==='ADS'?'ads':''}">${esc(e.contentType||'—')}</span>
       <div class="main"><div class="topic">${esc(e.topic)}</div>
-      <div class="meta">${e.action==='AFTER 6 PM'?'<span class="tag" style="background:#fef3c7;color:#92400e;font-weight:700">🕕 After 6 PM</span>':''}${[e.pages,social,e.role].filter(Boolean).join(' · ')}</div></div>
+      <div class="meta">${e.action==='AFTER 6 PM'?'<span class="tag" style="background:#fef3c7;color:#92400e;font-weight:700">🕕 After 6 PM</span>':''}${[e.pages,social,e.role==='EDITED'?'EDITED & UPLOADED':e.role].filter(Boolean).join(' · ')}</div></div>
       <div class="acts"><span class="hoveracts"><button class="ghost" data-edit="${idx}">Edit</button><button class="ghost del" data-del="${idx}">Delete</button></span><button class="ghost dots" data-dots aria-label="More options">⋯</button><div class="menu"><button data-edit="${idx}">✏️ Edit</button><button class="del" data-del="${idx}">🗑️ Delete</button></div></div></div>`;}).join('')}</div>`;}).join('')
     :'<div class="card">No entries yet. Add the first one with Quick add, or fill rows in the sheet and press Refresh.</div>';
   document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copyDay(b.dataset.copy,groups[b.dataset.copy]));
@@ -293,8 +292,8 @@ let editingRow=null;
 function startEdit(e){
   editingRow=e.row||null;
   const d=parseDate(e.date);if(d)$('fDate').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  $('fTopic').value=e.topic||'';$('fType').value=e.contentType||'REEL';$('fRole').value=['EDITED','DESIGNED','SCRIPT WRITING'].includes(e.role)?e.role:'EDITED';
-  $('fPages').value=e.pages||'Hindi';$('fAfter6').checked=e.action==='AFTER 6 PM';$('fAction').value=e.action==='AFTER 6 PM'?'UPLOADED':(e.action||'UPLOADED');$('fSocial').value=e.facebook||'UPLOAD';
+  $('fTopic').value=e.topic||'';$('fType').value=e.contentType||'REEL';$('fRole').value=e.role==='EDITED'?'EDITED & UPLOADED':(['EDITED & UPLOADED','UPLOADED','DESIGNED','SCRIPT WRITING'].includes(e.role)?e.role:'EDITED & UPLOADED');
+  $('fPages').value=e.pages||'Hindi';$('fAfter6').checked=e.action==='AFTER 6 PM';$('fSocial').value=e.facebook||'UPLOAD';
   document.querySelector('#addForm button[type=submit]').textContent='Save changes';
   $('addForm').scrollIntoView({behavior:'smooth'});$('fTopic').focus();
 }
@@ -307,7 +306,7 @@ async function deleteEntry(e){
   toast('Could not delete. Refresh and try again.');
 }
 async function copyDay(date,items){
-  const lines=['Daily Field Report','','Name: Rana Anshuman Singh','Date: '+date,'',...items.map((e,i)=>`${i+1}. ${e.topic}${e.contentType?' ['+e.contentType+']':''}${e.role?' — '+e.role:''}${e.pages?' — '+e.pages+' Page':''}`)];
+  const lines=['Daily Field Report','','Name: Rana Anshuman Singh','Date: '+date,'',...items.map((e,i)=>`${i+1}. ${e.topic}${e.contentType?' ['+e.contentType+']':''}${e.role?' — '+(e.role==='EDITED'?'EDITED & UPLOADED':e.role):''}${e.pages?' — '+e.pages+' Page':''}`)];
   try{await navigator.clipboard.writeText(lines.join('\n'));toast('Copied — paste it in WhatsApp');}
   catch(e){toast('Copy failed');}
 }
@@ -315,7 +314,7 @@ async function copyDay(date,items){
 (()=>{const d=new Date();$('fDate').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');})();
 $('addForm').addEventListener('submit',async ev=>{
   ev.preventDefault();
-  const dv=$('fDate').value;const entry={date:dv?dv.split('-').reverse().join('-'):fmt(new Date()),topic:$('fTopic').value.trim(),contentType:$('fType').value,role:$('fRole').value,pages:$('fPages').value,action:$('fAfter6').checked?'AFTER 6 PM':$('fAction').value,facebook:($('fPages').value==='Education'||$('fPages').value==='Gurugram')?'':$('fSocial').value,twitter:($('fPages').value==='Education'||$('fPages').value==='Gurugram')?'':$('fSocial').value,youtube:($('fPages').value==='Education'||$('fPages').value==='Gurugram')?'':$('fSocial').value};
+  const dv=$('fDate').value;const entry={date:dv?dv.split('-').reverse().join('-'):fmt(new Date()),topic:$('fTopic').value.trim(),contentType:$('fType').value,role:$('fRole').value,pages:$('fPages').value,action:$('fAfter6').checked?'AFTER 6 PM':'UPLOADED',facebook:($('fPages').value==='Education'||$('fPages').value==='Gurugram')?'':$('fSocial').value,twitter:($('fPages').value==='Education'||$('fPages').value==='Gurugram')?'':$('fSocial').value,youtube:($('fPages').value==='Education'||$('fPages').value==='Gurugram')?'':$('fSocial').value};
   if(!entry.topic)return;
   if(sheetWrite){
     const r=await fetch('/api/entries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(editingRow?{action:'update',row:editingRow,entry}:{entry})});
