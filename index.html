@@ -280,7 +280,7 @@ function render(){
     ${items.map(e=>{const idx=entries.indexOf(e);const social=(e.pages==='Education'||e.pages==='Gurugram')?'':[e.facebook&&'FB',e.twitter&&'X',e.youtube&&'YT'].filter(Boolean).join(' · ');
       return `<div class="entry"><span class="badge ${e.contentType==='POST'?'post':e.contentType==='ADS'?'ads':''}">${esc(e.contentType||'—')}</span>
       <div class="main"><div class="topic">${esc(e.topic)}</div>
-      <div class="meta">${e.action==='AFTER 6 PM'?'<span class="tag" style="background:#fef3c7;color:#92400e;font-weight:700">🕕 After 6 PM</span>':''}${[e.pages,social,e.role==='EDITED'?'EDITED & UPLOADED':e.role].filter(Boolean).join(' · ')}</div></div>
+      <div class="meta">${e.action==='AFTER 6 PM'?'<span class="tag" style="background:#fef3c7;color:#92400e;font-weight:700">🕕 After 6 PM</span>':''}${[e.pages,social,(e.role==='EDITED'&&e.pages!=='Education'&&e.pages!=='Gurugram')?'EDITED & UPLOADED':e.role].filter(Boolean).join(' · ')}</div></div>
       <div class="acts"><span class="hoveracts"><button class="ghost" data-edit="${idx}">Edit</button><button class="ghost del" data-del="${idx}">Delete</button></span><button class="ghost dots" data-dots aria-label="More options">⋯</button><div class="menu"><button data-edit="${idx}">✏️ Edit</button><button class="del" data-del="${idx}">🗑️ Delete</button></div></div></div>`;}).join('')}</div>`;}).join('')
     :'<div class="card">No entries yet. Add the first one with Quick add, or fill rows in the sheet and press Refresh.</div>';
   document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copyDay(b.dataset.copy,groups[b.dataset.copy]));
@@ -292,8 +292,9 @@ let editingRow=null;
 function startEdit(e){
   editingRow=e.row||null;
   const d=parseDate(e.date);if(d)$('fDate').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  $('fTopic').value=e.topic||'';$('fType').value=e.contentType||'REEL';$('fRole').value=e.role==='EDITED'?'EDITED & UPLOADED':(['EDITED & UPLOADED','UPLOADED','DESIGNED','SCRIPT WRITING'].includes(e.role)?e.role:'EDITED & UPLOADED');
-  $('fPages').value=e.pages||'Hindi';$('fAfter6').checked=e.action==='AFTER 6 PM';$('fSocial').value=e.facebook||'UPLOAD';
+  $('fTopic').value=e.topic||'';$('fType').value=e.contentType||'REEL';
+  $('fPages').value=e.pages||'Hindi';syncSocial();
+  $('fRole').value=(e.pages==='Education'||e.pages==='Gurugram')?(['EDITED','DESIGNED','SCRIPT WRITING'].includes(e.role)?e.role:'EDITED'):(e.role==='EDITED'?'EDITED & UPLOADED':(['EDITED & UPLOADED','UPLOADED','DESIGNED','SCRIPT WRITING'].includes(e.role)?e.role:'EDITED & UPLOADED'));$('fAfter6').checked=e.action==='AFTER 6 PM';$('fSocial').value=e.facebook||'UPLOAD';
   document.querySelector('#addForm button[type=submit]').textContent='Save changes';
   $('addForm').scrollIntoView({behavior:'smooth'});$('fTopic').focus();
 }
@@ -306,7 +307,7 @@ async function deleteEntry(e){
   toast('Could not delete. Refresh and try again.');
 }
 async function copyDay(date,items){
-  const lines=['Daily Field Report','','Name: Rana Anshuman Singh','Date: '+date,'',...items.map((e,i)=>`${i+1}. ${e.topic}${e.contentType?' ['+e.contentType+']':''}${e.role?' — '+(e.role==='EDITED'?'EDITED & UPLOADED':e.role):''}${e.pages?' — '+e.pages+' Page':''}`)];
+  const lines=['Daily Field Report','','Name: Rana Anshuman Singh','Date: '+date,'',...items.map((e,i)=>`${i+1}. ${e.topic}${e.contentType?' ['+e.contentType+']':''}${e.role?' — '+((e.role==='EDITED'&&e.pages!=='Education'&&e.pages!=='Gurugram')?'EDITED & UPLOADED':e.role):''}${e.pages?' — '+e.pages+' Page':''}`)];
   try{await navigator.clipboard.writeText(lines.join('\n'));toast('Copied — paste it in WhatsApp');}
   catch(e){toast('Copy failed');}
 }
@@ -327,7 +328,10 @@ $('addForm').addEventListener('submit',async ev=>{
 // already logged in: open the app directly
 fetch('/api/entries').then(r=>{if(r.ok){$('login').classList.add('hidden');$('app').classList.remove('hidden');load();}});
 document.addEventListener('click',function closeMenus(){document.querySelectorAll('.menu.open').forEach(x=>x.classList.remove('open'));});
-function syncSocial(){const noUp=$('fPages').value==='Education'||$('fPages').value==='Gurugram';$('fSocial').disabled=noUp;$('fSocial').title=noUp?'Education/Gurugram ke uploader koi aur hain — UPLOAD nahi dikhega':'';}
+function syncSocial(){const noUp=$('fPages').value==='Education'||$('fPages').value==='Gurugram';$('fSocial').disabled=noUp;$('fSocial').title=noUp?'Education/Gurugram ke uploader koi aur hain — UPLOAD nahi dikhega':'';
+  const cur=$('fRole').value;const opts=noUp?['EDITED','DESIGNED','SCRIPT WRITING']:['EDITED & UPLOADED','UPLOADED','DESIGNED','SCRIPT WRITING'];
+  $('fRole').innerHTML=opts.map(o=>'<option>'+o+'</option>').join('');
+  $('fRole').value=opts.includes(cur)?cur:(cur==='EDITED & UPLOADED'||cur==='UPLOADED')?'EDITED':opts[0];}
 $('fPages').addEventListener('change',syncSocial);syncSocial();
 (function(){var h=document.querySelector('header');if(!h)return;h.addEventListener('pointermove',function(e){var r=h.getBoundingClientRect();h.style.background='radial-gradient(320px circle at '+(e.clientX-r.left)+'px '+(e.clientY-r.top)+'px, rgba(255,255,255,.35), transparent 60%), var(--lg-regular)';});h.addEventListener('pointerleave',function(){h.style.background='';});})();
 </script>
