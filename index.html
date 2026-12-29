@@ -329,9 +329,9 @@ $('addForm').addEventListener('submit',async ev=>{
 fetch('/api/entries').then(r=>{if(r.ok){$('login').classList.add('hidden');$('app').classList.remove('hidden');load();}});
 document.addEventListener('click',function closeMenus(){document.querySelectorAll('.menu.open').forEach(x=>x.classList.remove('open'));});
 function syncSocial(){const noUp=$('fPages').value==='Education'||$('fPages').value==='Gurugram';$('fSocial').disabled=noUp;$('fSocial').title=noUp?'Education/Gurugram ke uploader koi aur hain — UPLOAD nahi dikhega':'';
-  const cur=$('fRole').value;const opts=noUp?['EDITED','DESIGNED','SCRIPT WRITING']:['EDITED & UPLOADED','UPLOADED','EDITED','DESIGNED','SCRIPT WRITING'];
+  const cur=$('fRole').value;const opts=noUp?['EDITED','DESIGNED','SCRIPT WRITING']:$('fPages').value==='Hindi'?['EDITED & UPLOADED','UPLOADED']:['EDITED & UPLOADED','UPLOADED','EDITED','DESIGNED','SCRIPT WRITING'];
   $('fRole').innerHTML=opts.map(o=>'<option>'+o+'</option>').join('');
-  $('fRole').value=opts.includes(cur)?cur:(cur==='EDITED & UPLOADED'||cur==='UPLOADED')?'EDITED':opts[0];}
+  $('fRole').value=opts.includes(cur)?cur:opts[0];}
 $('fPages').addEventListener('change',syncSocial);syncSocial();
 (function(){var h=document.querySelector('header');if(!h)return;h.addEventListener('pointermove',function(e){var r=h.getBoundingClientRect();h.style.background='radial-gradient(320px circle at '+(e.clientX-r.left)+'px '+(e.clientY-r.top)+'px, rgba(255,255,255,.35), transparent 60%), var(--lg-regular)';});h.addEventListener('pointerleave',function(){h.style.background='';});})();
 </script>
