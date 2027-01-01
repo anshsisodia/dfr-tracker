@@ -364,7 +364,7 @@ $('fPages').addEventListener('change',syncSocial);syncSocial();
     <button type="submit" class="primary" style="padding:12px;font-weight:800">Add</button>
   </form>
   <div id="moneyList" style="margin-top:14px;display:grid;gap:8px"></div>
-  <h3 style="margin:22px 0 8px">🎯 My Goals</h3>
+  <h3 style="margin:22px 0 8px">🧾 Salary pending (leni bachi hai)</h3><div id="salaryPending" style="display:grid;gap:8px"></div><h3 style="margin:22px 0 8px">🎯 My Goals</h3>
   <div style="display:flex;gap:8px;margin-bottom:8px"><input id="newGoalName" type="text" placeholder="New goal name" style="flex:1"><input id="newGoalTarget" type="number" min="0" placeholder="Target ₹" style="width:110px"><button id="addGoalBtn" type="button" class="ghost">+ Add goal</button></div>
   <div id="goalList" style="display:grid;gap:8px"></div>
   <h3 style="margin:22px 0 8px">✅ Completed goals</h3><div id="goalDoneList" style="display:grid;gap:8px"></div><h3 style="margin:22px 0 8px">📅 Month-wise history</h3>
@@ -397,6 +397,14 @@ $('fPages').addEventListener('change',syncSocial);syncSocial();
   document.getElementById('moneyList').innerHTML=rows.length?rows.map(function(r){
    return '<div class="card" style="padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b style="color:'+(r.type==='salary'?'#16a34a':(r.type==='goal'?'#2563eb':'#dc2626'))+'">'+(r.type==='salary'?'+':(r.type==='goal'?'🎯 −':'−'))+fmt(r.amount)+'</b> <span class="sub">'+r.date.split('-').reverse().join('-')+(r.note?' · '+r.note.replace(/</g,'&lt;'):'')+'</span></div><button type="button" class="ghost money-del" data-id="'+r.id+'">Remove</button></div>';
   }).join(''):'<p class="sub">No entries this month.</p>';
+  var expSal2=Number(localStorage.getItem('dfr_expected_salary'))||18000;
+  var salMonths={}; load().filter(function(r){return r.type==='salary'}).forEach(function(r){var m=r.date.slice(0,7);salMonths[m]=(salMonths[m]||0)+r.amount});
+  var nowM=new Date().toISOString().slice(0,7); if(!(nowM in salMonths))salMonths[nowM]=0;
+  var pkeys=Object.keys(salMonths).sort().reverse(), totalPending=0;
+  var prows=pkeys.map(function(m){var left=Math.max(0,expSal2-salMonths[m]);totalPending+=left;
+    var label=new Date(m+'-02').toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+    return '<div class="card" style="padding:10px 12px;display:flex;justify-content:space-between"><span><b>'+label+'</b><br><span class="sub">Received '+fmt(salMonths[m])+' / '+fmt(expSal2)+'</span></span><b style="color:'+(left?'#dc2626':'#16a34a')+'">'+(left?'Left: '+fmt(left):'Full mil gayi ✅')+'</b></div>';});
+  document.getElementById('salaryPending').innerHTML='<div class="card" style="padding:12px;text-align:center"><div class="sub">Total salary leni bachi hai</div><div style="font-size:24px;font-weight:800;color:'+(totalPending?'#dc2626':'#16a34a')+'">'+fmt(totalPending)+'</div></div>'+prows.join('');
   var goals={'Pankaj':{total:30000,target:34000,count:0},'Ayush Phone':{total:0,target:0,count:0},'Papa':{total:0,target:0,count:0}};
   try{(JSON.parse(localStorage.getItem('dfr_goals_v1'))||[]).forEach(function(g){if(!goals[g.name])goals[g.name]={total:0,target:g.target||0,count:0};else if(g.target)goals[g.name].target=g.target;})}catch(e){} load().filter(function(r){return r.type==='goal'}).forEach(function(r){
     var g=r.goal||'Goal'; if(!goals[g])goals[g]={total:0,target:0,count:0};
