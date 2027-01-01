@@ -370,7 +370,7 @@ $('fPages').addEventListener('change',syncSocial);syncSocial();
   <h3 style="margin:22px 0 8px">📅 Month-wise history</h3>
   <div id="monthHistory" style="display:grid;gap:8px"></div>
   <div style="display:flex;gap:8px;margin:16px 0 40px">
-    <button id="moneyExport" class="ghost" type="button">Backup download</button>
+    <button id="moneyExport" class="ghost" type="button">Backup download</button><button id="moneyReset" class="ghost" type="button" style="color:#dc2626">Reset all data</button>
     <label class="ghost" style="cursor:pointer;padding:8px 12px;border:1px solid var(--border,#ccc);border-radius:10px">Restore backup<input id="moneyImport" type="file" accept=".json" style="display:none"></label>
   </div>
  </div>
@@ -441,6 +441,10 @@ $('fPages').addEventListener('change',syncSocial);syncSocial();
  document.getElementById('moneyExport').onclick=function(){
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([localStorage.getItem(KEY)||'[]'],{type:'application/json'}));
   a.download='dfr-salary-backup.json';a.click();};
+ document.getElementById('moneyReset').onclick=function(){
+  if(!confirm('All salary, expenses and goals data will be deleted. Continue?'))return;
+  if(!confirm('Are you sure? This cannot be undone. Take a backup first if needed.'))return;
+  localStorage.removeItem(KEY);localStorage.removeItem('dfr_goals_v1');render();alert('All data reset.');};
  document.getElementById('moneyImport').onchange=function(e){var f=e.target.files[0];if(!f)return;
   f.text().then(function(t){var d=JSON.parse(t);if(Array.isArray(d)){save(d);render();alert('Restore backup ho gaya')}});};
 })();
