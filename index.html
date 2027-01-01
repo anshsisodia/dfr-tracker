@@ -340,37 +340,37 @@ $('fPages').addEventListener('change',syncSocial);syncSocial();
 <!-- Hidden money section: tap DFR logo 5 times -->
 <div id="dfr-money" style="display:none;position:fixed;inset:0;z-index:999;background:var(--bg,#fff);overflow:auto;padding:16px">
  <div style="max-width:640px;margin:0 auto">
-  <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:8px 0">💰 Salary / Kharcha / Saving</h2><button id="moneyClose" class="ghost" type="button">✕ Band karo</button></div>
-  <p class="sub">Ye section hidden hai — logo par 5 baar tap karne se khulta hai. Data sirf isi phone/browser me save hota hai, sheet me nahi jata.</p>
-  <div style="display:flex;gap:8px;align-items:center;margin:12px 0"><label>Mahina <input type="month" id="moneyMonth"></label></div>
+  <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:8px 0">💰 Salary / Expenses / Saving</h2><button id="moneyClose" class="ghost" type="button">✕ Close</button></div>
+  <p class="sub">This section is hidden — tap the logo 5 times to open it. Data is saved only in this phone/browser, never in the sheet.</p>
+  <div style="display:flex;gap:8px;align-items:center;margin:12px 0"><label>Month <input type="month" id="moneyMonth"></label></div>
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">
-    <div class="card" style="padding:12px"><div class="sub">Salary mili</div><div id="moneySalary" style="font-size:20px;font-weight:800;color:#16a34a">₹0</div><div class="sub" id="moneySalaryCount"></div></div>
-    <div class="card" style="padding:12px"><div class="sub">Kharcha</div><div id="moneyExpense" style="font-size:20px;font-weight:800;color:#dc2626">₹0</div></div>
-    <div class="card" style="padding:12px"><div class="sub">Bacha (Saving)</div><div id="moneySaving" style="font-size:20px;font-weight:800">₹0</div></div>
+    <div class="card" style="padding:12px"><div class="sub">Salary received</div><div id="moneySalary" style="font-size:20px;font-weight:800;color:#16a34a">₹0</div><div class="sub" id="moneySalaryCount"></div></div>
+    <div class="card" style="padding:12px"><div class="sub">Expenses</div><div id="moneyExpense" style="font-size:20px;font-weight:800;color:#dc2626">₹0</div></div>
+    <div class="card" style="padding:12px"><div class="sub">Left (Saving)</div><div id="moneySaving" style="font-size:20px;font-weight:800">₹0</div></div>
   </div>
   <form id="moneyForm" class="card" style="padding:14px;margin-top:14px;display:grid;gap:10px">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-      <label>Type<select id="moneyType"><option value="salary">Salary mili</option><option value="expense">Kharcha</option><option value="goal">Goal me diya</option></select></label>
+      <label>Type<select id="moneyType"><option value="salary">Salary received</option><option value="expense">Expenses</option><option value="goal">Added to goal</option></select></label>
       <label>Amount (₹)<input id="moneyAmount" type="number" min="1" step="1" required placeholder="5000"></label>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
       <label>Date<input id="moneyDate" type="date" required></label>
-      <label>Note<input id="moneyNote" type="text" placeholder="Pehli kist / Ghar kharcha"></label>
+      <label>Note<input id="moneyNote" type="text" placeholder="First instalment / Home expense"></label>
     </div>
     <div id="goalFields" style="display:none;grid-template-columns:1fr 1fr;gap:8px">
-      <label>Goal ka naam<input id="moneyGoal" type="text" placeholder="Naya PC / Bike / Emergency fund" list="goalNames"><datalist id="goalNames"></datalist></label>
+      <label>Goal name<input id="moneyGoal" type="text" placeholder="Pankaj / Ayush Phone / Papa" list="goalNames"><datalist id="goalNames"></datalist></label>
       <label>Goal target (₹)<input id="moneyGoalTarget" type="number" min="0" step="1" placeholder="50000"></label>
     </div>
-    <button type="submit" class="primary" style="padding:12px;font-weight:800">Add karo</button>
+    <button type="submit" class="primary" style="padding:12px;font-weight:800">Add</button>
   </form>
   <div id="moneyList" style="margin-top:14px;display:grid;gap:8px"></div>
-  <h3 style="margin:22px 0 8px">🎯 Mere Goals</h3>
+  <h3 style="margin:22px 0 8px">🎯 My Goals</h3>
   <div id="goalList" style="display:grid;gap:8px"></div>
-  <h3 style="margin:22px 0 8px">📅 Har mahine ka hisaab</h3>
+  <h3 style="margin:22px 0 8px">📅 Month-wise history</h3>
   <div id="monthHistory" style="display:grid;gap:8px"></div>
   <div style="display:flex;gap:8px;margin:16px 0 40px">
     <button id="moneyExport" class="ghost" type="button">Backup download</button>
-    <label class="ghost" style="cursor:pointer;padding:8px 12px;border:1px solid var(--border,#ccc);border-radius:10px">Backup restore<input id="moneyImport" type="file" accept=".json" style="display:none"></label>
+    <label class="ghost" style="cursor:pointer;padding:8px 12px;border:1px solid var(--border,#ccc);border-radius:10px">Restore backup<input id="moneyImport" type="file" accept=".json" style="display:none"></label>
   </div>
  </div>
 </div>
@@ -387,13 +387,13 @@ $('fPages').addEventListener('change',syncSocial);syncSocial();
   var sal=rows.filter(function(r){return r.type==='salary'}), exp=rows.filter(function(r){return r.type==='expense'});
   var sT=sal.reduce(function(s,r){return s+r.amount},0), eT=exp.reduce(function(s,r){return s+r.amount},0);
   document.getElementById('moneySalary').textContent=fmt(sT);
-  document.getElementById('moneySalaryCount').textContent=sal.length?sal.length+' baar me mili':'';
+  document.getElementById('moneySalaryCount').textContent=sal.length?sal.length+' instalments':'';
   document.getElementById('moneyExpense').textContent=fmt(eT);
   var gT=rows.filter(function(r){return r.type==='goal'}).reduce(function(s,r){return s+r.amount},0); var sav=document.getElementById('moneySaving'); sav.textContent=fmt(sT-eT-gT); sav.style.color=(sT-eT-gT)>=0?'#16a34a':'#dc2626';
   document.getElementById('moneyList').innerHTML=rows.length?rows.map(function(r){
-   return '<div class="card" style="padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b style="color:'+(r.type==='salary'?'#16a34a':(r.type==='goal'?'#2563eb':'#dc2626'))+'">'+(r.type==='salary'?'+':(r.type==='goal'?'🎯 −':'−'))+fmt(r.amount)+'</b> <span class="sub">'+r.date.split('-').reverse().join('-')+(r.note?' · '+r.note.replace(/</g,'&lt;'):'')+'</span></div><button type="button" class="ghost money-del" data-id="'+r.id+'">Hatao</button></div>';
-  }).join(''):'<p class="sub">Is mahine ki koi entry nahi hai.</p>';
-  var goals={}; load().filter(function(r){return r.type==='goal'}).forEach(function(r){
+   return '<div class="card" style="padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b style="color:'+(r.type==='salary'?'#16a34a':(r.type==='goal'?'#2563eb':'#dc2626'))+'">'+(r.type==='salary'?'+':(r.type==='goal'?'🎯 −':'−'))+fmt(r.amount)+'</b> <span class="sub">'+r.date.split('-').reverse().join('-')+(r.note?' · '+r.note.replace(/</g,'&lt;'):'')+'</span></div><button type="button" class="ghost money-del" data-id="'+r.id+'">Remove</button></div>';
+  }).join(''):'<p class="sub">No entries this month.</p>';
+  var goals={'Pankaj':{total:0,target:0,count:0},'Ayush Phone':{total:0,target:0,count:0},'Papa':{total:0,target:0,count:0}}; load().filter(function(r){return r.type==='goal'}).forEach(function(r){
     var g=r.goal||'Goal'; if(!goals[g])goals[g]={total:0,target:0,count:0};
     goals[g].total+=r.amount; goals[g].count++; if(r.target)goals[g].target=r.target;});
   var gnames=Object.keys(goals);
@@ -401,17 +401,17 @@ $('fPages').addEventListener('change',syncSocial);syncSocial();
   document.getElementById('goalList').innerHTML=gnames.length?gnames.map(function(g){
     var d=goals[g], pct=d.target?Math.min(100,Math.round(d.total/d.target*100)):0;
     return '<div class="card" style="padding:12px"><div style="display:flex;justify-content:space-between"><b>'+g.replace(/</g,'&lt;')+'</b><b>'+fmt(d.total)+(d.target?' / '+fmt(d.target):'')+'</b></div>'
-    +(d.target?'<div style="height:8px;background:var(--border,#e5e5e5);border-radius:99px;margin:8px 0"><div style="height:8px;width:'+pct+'%;background:#16a34a;border-radius:99px"></div></div><span class="sub">'+pct+'% ho gaya · '+fmt(Math.max(0,d.target-d.total))+' bacha · '+d.count+' baar diya</span>':'<span class="sub">'+d.count+' baar diya</span>')
-    +'</div>';}).join(''):'<p class="sub">Abhi koi goal nahi hai. Upar Type me "Goal me diya" chun kar pehla goal banao.</p>';
+    +(d.target?'<div style="height:8px;background:var(--border,#e5e5e5);border-radius:99px;margin:8px 0"><div style="height:8px;width:'+pct+'%;background:#16a34a;border-radius:99px"></div></div><span class="sub">'+pct+'% done · '+fmt(Math.max(0,d.target-d.total))+' left · '+d.count+' baar diya</span>':'<span class="sub">'+d.count+' baar diya</span>')
+    +'</div>';}).join(''):'<p class="sub">Abhi koi goal nahi hai. Upar Type me "Added to goal" chun kar pehla goal banao.</p>';
   var months={}; load().forEach(function(r){var m=r.date.slice(0,7);if(!months[m])months[m]={s:0,e:0,g:0};
     if(r.type==='salary')months[m].s+=r.amount; else if(r.type==='expense')months[m].e+=r.amount; else if(r.type==='goal')months[m].g+=r.amount;});
   var mkeys=Object.keys(months).sort().reverse();
   document.getElementById('monthHistory').innerHTML=mkeys.length?mkeys.map(function(m){
     var d=months[m], sav=d.s-d.e-d.g;
     var label=new Date(m+'-02').toLocaleDateString('en-IN',{month:'long',year:'numeric'});
-    return '<div class="card" style="padding:10px 12px"><b>'+label+'</b><div class="sub" style="margin-top:4px">Salary '+fmt(d.s)+' · Kharcha '+fmt(d.e)+' · Goal me '+fmt(d.g)+' · <b style="color:'+(sav>=0?'#16a34a':'#dc2626')+'">Bacha '+fmt(sav)+'</b></div></div>';
-  }).join(''):'<p class="sub">Abhi koi entry nahi hai.</p>';
-  document.querySelectorAll('.money-del').forEach(function(b){b.onclick=function(){if(confirm('Ye entry hata dein?')){save(load().filter(function(r){return r.id!=b.dataset.id}));render()}}});
+    return '<div class="card" style="padding:10px 12px"><b>'+label+'</b><div class="sub" style="margin-top:4px">Salary '+fmt(d.s)+' · Expenses '+fmt(d.e)+' · Goals '+fmt(d.g)+' · <b style="color:'+(sav>=0?'#16a34a':'#dc2626')+'">Left '+fmt(sav)+'</b></div></div>';
+  }).join(''):'<p class="sub">No entries yet.</p>';
+  document.querySelectorAll('.money-del').forEach(function(b){b.onclick=function(){if(confirm('Remove this entry?')){save(load().filter(function(r){return r.id!=b.dataset.id}));render()}}});
  }
  document.querySelectorAll('header .logo').forEach(function(img){
   img.style.cursor='pointer';
@@ -432,7 +432,7 @@ $('fPages').addEventListener('change',syncSocial);syncSocial();
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([localStorage.getItem(KEY)||'[]'],{type:'application/json'}));
   a.download='dfr-salary-backup.json';a.click();};
  document.getElementById('moneyImport').onchange=function(e){var f=e.target.files[0];if(!f)return;
-  f.text().then(function(t){var d=JSON.parse(t);if(Array.isArray(d)){save(d);render();alert('Backup restore ho gaya')}});};
+  f.text().then(function(t){var d=JSON.parse(t);if(Array.isArray(d)){save(d);render();alert('Restore backup ho gaya')}});};
 })();
 </script>
 </body>
