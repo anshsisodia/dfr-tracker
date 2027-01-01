@@ -338,10 +338,10 @@ $('fPages').addEventListener('change',syncSocial);syncSocial();
 <script src="/assets/Ruby-Hop.js" defer></script>
 
 <!-- Hidden money section: tap DFR logo 5 times -->
-<div id="dfr-money" style="display:none;position:fixed;inset:0;z-index:999;background:var(--bg,#fff);overflow:auto;padding:16px">
+<div id="dfr-money" style="display:none;position:fixed;top:0;left:0;right:0;height:100dvh;z-index:9999;background:var(--bg,#fff);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 16px 60px;box-sizing:border-box">
  <div style="max-width:640px;margin:0 auto">
   <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:8px 0">💰 Salary / Expenses / Saving</h2><button id="moneyClose" class="ghost" type="button">✕ Close</button></div>
-  <p class="sub">This section is hidden — tap the logo 5 times to open it. Data is saved only in this phone/browser, never in the sheet.</p>
+  <p class="sub">Data is saved only in this phone/browser, never in the sheet.</p>
   <div style="display:flex;gap:8px;align-items:center;margin:12px 0"><label>Month <input type="month" id="moneyMonth"></label></div>
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">
     <div class="card" style="padding:12px"><div class="sub">Salary received</div><div id="moneySalary" style="font-size:20px;font-weight:800;color:#16a34a">₹0</div><div class="sub" id="moneySalaryCount"></div></div>
@@ -418,7 +418,7 @@ $('fPages').addEventListener('change',syncSocial);syncSocial();
  document.querySelectorAll('header .logo').forEach(function(img){
   img.style.cursor='pointer';
   img.addEventListener('click',function(){taps++;clearTimeout(timer);timer=setTimeout(function(){taps=0},2000);
-   if(taps>=5){taps=0;document.getElementById('dfr-money').style.display='block';
+   if(taps>=5){taps=0;document.getElementById('dfr-money').style.display='block';document.body.style.overflow='hidden';
     document.getElementById('moneyDate').value=new Date().toISOString().slice(0,10);render();}});
  });
  document.getElementById('addGoalBtn').onclick=function(){
@@ -430,7 +430,7 @@ $('fPages').addEventListener('change',syncSocial);syncSocial();
   document.getElementById('newGoalName').value='';document.getElementById('newGoalTarget').value='';render();
   document.getElementById('moneyGoal').value=name;};
  document.getElementById('moneyType').onchange=function(){document.getElementById('goalFields').style.display=this.value==='goal'?'grid':'none'};
- document.getElementById('moneyClose').onclick=function(){document.getElementById('dfr-money').style.display='none'};
+ document.getElementById('moneyClose').onclick=function(){document.getElementById('dfr-money').style.display='none';document.body.style.overflow=''};
  document.getElementById('moneyMonth').onchange=render;
  document.getElementById('moneyForm').onsubmit=function(e){e.preventDefault();
   var amt=Number(document.getElementById('moneyAmount').value); if(!amt||amt<=0)return;
