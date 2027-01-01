@@ -336,5 +336,77 @@ $('fPages').addEventListener('change',syncSocial);syncSocial();
 (function(){var h=document.querySelector('header');if(!h)return;h.addEventListener('pointermove',function(e){var r=h.getBoundingClientRect();h.style.background='radial-gradient(320px circle at '+(e.clientX-r.left)+'px '+(e.clientY-r.top)+'px, rgba(255,255,255,.35), transparent 60%), var(--lg-regular)';});h.addEventListener('pointerleave',function(){h.style.background='';});})();
 </script>
 <script src="/assets/Ruby-Hop.js" defer></script>
+
+<!-- Hidden money section: tap DFR logo 5 times -->
+<div id="dfr-money" style="display:none;position:fixed;inset:0;z-index:999;background:var(--bg,#fff);overflow:auto;padding:16px">
+ <div style="max-width:640px;margin:0 auto">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:8px 0">💰 Salary / Kharcha / Saving</h2><button id="moneyClose" class="ghost" type="button">✕ Band karo</button></div>
+  <p class="sub">Ye section hidden hai — logo par 5 baar tap karne se khulta hai. Data sirf isi phone/browser me save hota hai, sheet me nahi jata.</p>
+  <div style="display:flex;gap:8px;align-items:center;margin:12px 0"><label>Mahina <input type="month" id="moneyMonth"></label></div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">
+    <div class="card" style="padding:12px"><div class="sub">Salary mili</div><div id="moneySalary" style="font-size:20px;font-weight:800;color:#16a34a">₹0</div><div class="sub" id="moneySalaryCount"></div></div>
+    <div class="card" style="padding:12px"><div class="sub">Kharcha</div><div id="moneyExpense" style="font-size:20px;font-weight:800;color:#dc2626">₹0</div></div>
+    <div class="card" style="padding:12px"><div class="sub">Bacha (Saving)</div><div id="moneySaving" style="font-size:20px;font-weight:800">₹0</div></div>
+  </div>
+  <form id="moneyForm" class="card" style="padding:14px;margin-top:14px;display:grid;gap:10px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <label>Type<select id="moneyType"><option value="salary">Salary mili</option><option value="expense">Kharcha</option></select></label>
+      <label>Amount (₹)<input id="moneyAmount" type="number" min="1" step="1" required placeholder="5000"></label>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <label>Date<input id="moneyDate" type="date" required></label>
+      <label>Note<input id="moneyNote" type="text" placeholder="Pehli kist / Ghar kharcha"></label>
+    </div>
+    <button type="submit" class="primary" style="padding:12px;font-weight:800">Add karo</button>
+  </form>
+  <div id="moneyList" style="margin-top:14px;display:grid;gap:8px"></div>
+  <div style="display:flex;gap:8px;margin:16px 0 40px">
+    <button id="moneyExport" class="ghost" type="button">Backup download</button>
+    <label class="ghost" style="cursor:pointer;padding:8px 12px;border:1px solid var(--border,#ccc);border-radius:10px">Backup restore<input id="moneyImport" type="file" accept=".json" style="display:none"></label>
+  </div>
+ </div>
+</div>
+<script>
+(function(){
+ var KEY='dfr_money_v1', taps=0, timer=null;
+ function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
+ function save(a){localStorage.setItem(KEY,JSON.stringify(a))}
+ function fmt(n){return '₹'+Number(n||0).toLocaleString('en-IN')}
+ function monthVal(){var m=document.getElementById('moneyMonth');if(!m.value){var d=new Date();m.value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}return m.value}
+ function render(){
+  var mv=monthVal(), all=load().sort(function(a,b){return b.date.localeCompare(a.date)||b.id-a.id});
+  var rows=all.filter(function(r){return r.date.slice(0,7)===mv});
+  var sal=rows.filter(function(r){return r.type==='salary'}), exp=rows.filter(function(r){return r.type==='expense'});
+  var sT=sal.reduce(function(s,r){return s+r.amount},0), eT=exp.reduce(function(s,r){return s+r.amount},0);
+  document.getElementById('moneySalary').textContent=fmt(sT);
+  document.getElementById('moneySalaryCount').textContent=sal.length?sal.length+' baar me mili':'';
+  document.getElementById('moneyExpense').textContent=fmt(eT);
+  var sav=document.getElementById('moneySaving'); sav.textContent=fmt(sT-eT); sav.style.color=(sT-eT)>=0?'#16a34a':'#dc2626';
+  document.getElementById('moneyList').innerHTML=rows.length?rows.map(function(r){
+   return '<div class="card" style="padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b style="color:'+(r.type==='salary'?'#16a34a':'#dc2626')+'">'+(r.type==='salary'?'+':'−')+fmt(r.amount)+'</b> <span class="sub">'+r.date.split('-').reverse().join('-')+(r.note?' · '+r.note.replace(/</g,'&lt;'):'')+'</span></div><button type="button" class="ghost money-del" data-id="'+r.id+'">Hatao</button></div>';
+  }).join(''):'<p class="sub">Is mahine ki koi entry nahi hai.</p>';
+  document.querySelectorAll('.money-del').forEach(function(b){b.onclick=function(){if(confirm('Ye entry hata dein?')){save(load().filter(function(r){return r.id!=b.dataset.id}));render()}}});
+ }
+ document.querySelectorAll('header .logo').forEach(function(img){
+  img.style.cursor='pointer';
+  img.addEventListener('click',function(){taps++;clearTimeout(timer);timer=setTimeout(function(){taps=0},2000);
+   if(taps>=5){taps=0;document.getElementById('dfr-money').style.display='block';
+    document.getElementById('moneyDate').value=new Date().toISOString().slice(0,10);render();}});
+ });
+ document.getElementById('moneyClose').onclick=function(){document.getElementById('dfr-money').style.display='none'};
+ document.getElementById('moneyMonth').onchange=render;
+ document.getElementById('moneyForm').onsubmit=function(e){e.preventDefault();
+  var amt=Number(document.getElementById('moneyAmount').value); if(!amt||amt<=0)return;
+  var all=load(); all.push({id:Date.now(),type:document.getElementById('moneyType').value,amount:amt,
+   date:document.getElementById('moneyDate').value,note:document.getElementById('moneyNote').value.trim()});
+  save(all); document.getElementById('moneyAmount').value=''; document.getElementById('moneyNote').value='';
+  document.getElementById('moneyMonth').value=document.getElementById('moneyDate').value.slice(0,7); render();};
+ document.getElementById('moneyExport').onclick=function(){
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([localStorage.getItem(KEY)||'[]'],{type:'application/json'}));
+  a.download='dfr-salary-backup.json';a.click();};
+ document.getElementById('moneyImport').onchange=function(e){var f=e.target.files[0];if(!f)return;
+  f.text().then(function(t){var d=JSON.parse(t);if(Array.isArray(d)){save(d);render();alert('Backup restore ho gaya')}});};
+})();
+</script>
 </body>
 </html>
