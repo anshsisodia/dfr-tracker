@@ -358,13 +358,14 @@ $('fPages').addEventListener('change',syncSocial);syncSocial();
       <label>Note<input id="moneyNote" type="text" placeholder="First instalment / Home expense"></label>
     </div>
     <div id="goalFields" style="display:none;grid-template-columns:1fr 1fr;gap:8px">
-      <label>Goal name<input id="moneyGoal" type="text" placeholder="Pankaj / Ayush Phone / Papa" list="goalNames"><datalist id="goalNames"></datalist></label>
+      <label>Goal name<select id="moneyGoal"></select></label>
       <label>Goal target (₹)<input id="moneyGoalTarget" type="number" min="0" step="1" placeholder="50000"></label>
     </div>
     <button type="submit" class="primary" style="padding:12px;font-weight:800">Add</button>
   </form>
   <div id="moneyList" style="margin-top:14px;display:grid;gap:8px"></div>
   <h3 style="margin:22px 0 8px">🎯 My Goals</h3>
+  <div style="display:flex;gap:8px;margin-bottom:8px"><input id="newGoalName" type="text" placeholder="New goal name" style="flex:1"><input id="newGoalTarget" type="number" min="0" placeholder="Target ₹" style="width:110px"><button id="addGoalBtn" type="button" class="ghost">+ Add goal</button></div>
   <div id="goalList" style="display:grid;gap:8px"></div>
   <h3 style="margin:22px 0 8px">📅 Month-wise history</h3>
   <div id="monthHistory" style="display:grid;gap:8px"></div>
@@ -393,11 +394,12 @@ $('fPages').addEventListener('change',syncSocial);syncSocial();
   document.getElementById('moneyList').innerHTML=rows.length?rows.map(function(r){
    return '<div class="card" style="padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b style="color:'+(r.type==='salary'?'#16a34a':(r.type==='goal'?'#2563eb':'#dc2626'))+'">'+(r.type==='salary'?'+':(r.type==='goal'?'🎯 −':'−'))+fmt(r.amount)+'</b> <span class="sub">'+r.date.split('-').reverse().join('-')+(r.note?' · '+r.note.replace(/</g,'&lt;'):'')+'</span></div><button type="button" class="ghost money-del" data-id="'+r.id+'">Remove</button></div>';
   }).join(''):'<p class="sub">No entries this month.</p>';
-  var goals={'Pankaj':{total:0,target:0,count:0},'Ayush Phone':{total:0,target:0,count:0},'Papa':{total:0,target:0,count:0}}; load().filter(function(r){return r.type==='goal'}).forEach(function(r){
+  var goals={'Pankaj':{total:0,target:0,count:0},'Ayush Phone':{total:0,target:0,count:0},'Papa':{total:0,target:0,count:0}};
+  try{(JSON.parse(localStorage.getItem('dfr_goals_v1'))||[]).forEach(function(g){if(!goals[g.name])goals[g.name]={total:0,target:g.target||0,count:0};else if(g.target)goals[g.name].target=g.target;})}catch(e){} load().filter(function(r){return r.type==='goal'}).forEach(function(r){
     var g=r.goal||'Goal'; if(!goals[g])goals[g]={total:0,target:0,count:0};
     goals[g].total+=r.amount; goals[g].count++; if(r.target)goals[g].target=r.target;});
   var gnames=Object.keys(goals);
-  document.getElementById('goalNames').innerHTML=gnames.map(function(g){return '<option value="'+g.replace(/"/g,'&quot;')+'">'}).join('');
+  var sel=document.getElementById('moneyGoal'), cur=sel.value; sel.innerHTML=gnames.map(function(g){return '<option value="'+g.replace(/"/g,'&quot;')+'">'+g.replace(/</g,'&lt;')+'</option>'}).join(''); if(cur&&gnames.indexOf(cur)>=0)sel.value=cur;
   document.getElementById('goalList').innerHTML=gnames.length?gnames.map(function(g){
     var d=goals[g], pct=d.target?Math.min(100,Math.round(d.total/d.target*100)):0;
     return '<div class="card" style="padding:12px"><div style="display:flex;justify-content:space-between"><b>'+g.replace(/</g,'&lt;')+'</b><b>'+fmt(d.total)+(d.target?' / '+fmt(d.target):'')+'</b></div>'
@@ -419,6 +421,14 @@ $('fPages').addEventListener('change',syncSocial);syncSocial();
    if(taps>=5){taps=0;document.getElementById('dfr-money').style.display='block';
     document.getElementById('moneyDate').value=new Date().toISOString().slice(0,10);render();}});
  });
+ document.getElementById('addGoalBtn').onclick=function(){
+  var name=document.getElementById('newGoalName').value.trim(); if(!name)return;
+  var list=[]; try{list=JSON.parse(localStorage.getItem('dfr_goals_v1'))||[]}catch(e){}
+  list=list.filter(function(g){return g.name!==name});
+  list.push({name:name,target:Number(document.getElementById('newGoalTarget').value)||0});
+  localStorage.setItem('dfr_goals_v1',JSON.stringify(list));
+  document.getElementById('newGoalName').value='';document.getElementById('newGoalTarget').value='';render();
+  document.getElementById('moneyGoal').value=name;};
  document.getElementById('moneyType').onchange=function(){document.getElementById('goalFields').style.display=this.value==='goal'?'grid':'none'};
  document.getElementById('moneyClose').onclick=function(){document.getElementById('dfr-money').style.display='none'};
  document.getElementById('moneyMonth').onchange=render;
