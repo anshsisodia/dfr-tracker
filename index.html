@@ -399,11 +399,12 @@ $('fPages').addEventListener('change',syncSocial);syncSocial();
   }).join(''):'<p class="sub">No entries this month.</p>';
   var expSal2=Number(localStorage.getItem('dfr_expected_salary'))||18000;
   var salMonths={}; load().filter(function(r){return r.type==='salary'}).forEach(function(r){var m=r.date.slice(0,7);salMonths[m]=(salMonths[m]||0)+r.amount});
-  var nowM=new Date().toISOString().slice(0,7); if(!(nowM in salMonths))salMonths[nowM]=0;
+  var nowM=new Date().toISOString().slice(0,7); delete salMonths[nowM]; // current month salary comes next month, not pending yet
   var pkeys=Object.keys(salMonths).sort().reverse(), totalPending=0;
   var prows=pkeys.map(function(m){var left=Math.max(0,expSal2-salMonths[m]);totalPending+=left;
     var label=new Date(m+'-02').toLocaleDateString('en-IN',{month:'long',year:'numeric'});
-    return '<div class="card" style="padding:10px 12px;display:flex;justify-content:space-between"><span><b>'+label+'</b><br><span class="sub">Received '+fmt(salMonths[m])+' / '+fmt(expSal2)+'</span></span><b style="color:'+(left?'#dc2626':'#16a34a')+'">'+(left?'Left: '+fmt(left):'Full mil gayi ✅')+'</b></div>';});
+    var due=new Date(m+'-02');due.setMonth(due.getMonth()+1);var dueLabel=due.toLocaleDateString('en-IN',{month:'long'});
+    return '<div class="card" style="padding:10px 12px;display:flex;justify-content:space-between"><span><b>'+label+' salary</b> <span class="sub">('+dueLabel+' me aayegi)</span><br><span class="sub">Received '+fmt(salMonths[m])+' / '+fmt(expSal2)+'</span></span><b style="color:'+(left?'#dc2626':'#16a34a')+'">'+(left?'Left: '+fmt(left):'Full mil gayi ✅')+'</b></div>';});
   document.getElementById('salaryPending').innerHTML='<div class="card" style="padding:12px;text-align:center"><div class="sub">Total salary leni bachi hai</div><div style="font-size:24px;font-weight:800;color:'+(totalPending?'#dc2626':'#16a34a')+'">'+fmt(totalPending)+'</div></div>'+prows.join('');
   var goals={'Pankaj':{total:30000,target:34000,count:0},'Ayush Phone':{total:0,target:0,count:0},'Papa':{total:0,target:0,count:0}};
   try{(JSON.parse(localStorage.getItem('dfr_goals_v1'))||[]).forEach(function(g){if(!goals[g.name])goals[g.name]={total:0,target:g.target||0,count:0};else if(g.target)goals[g.name].target=g.target;})}catch(e){} load().filter(function(r){return r.type==='goal'}).forEach(function(r){
