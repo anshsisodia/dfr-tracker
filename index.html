@@ -350,16 +350,24 @@ $('fPages').addEventListener('change',syncSocial);syncSocial();
   </div>
   <form id="moneyForm" class="card" style="padding:14px;margin-top:14px;display:grid;gap:10px">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-      <label>Type<select id="moneyType"><option value="salary">Salary mili</option><option value="expense">Kharcha</option></select></label>
+      <label>Type<select id="moneyType"><option value="salary">Salary mili</option><option value="expense">Kharcha</option><option value="goal">Goal me diya</option></select></label>
       <label>Amount (₹)<input id="moneyAmount" type="number" min="1" step="1" required placeholder="5000"></label>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
       <label>Date<input id="moneyDate" type="date" required></label>
       <label>Note<input id="moneyNote" type="text" placeholder="Pehli kist / Ghar kharcha"></label>
     </div>
+    <div id="goalFields" style="display:none;grid-template-columns:1fr 1fr;gap:8px">
+      <label>Goal ka naam<input id="moneyGoal" type="text" placeholder="Naya PC / Bike / Emergency fund" list="goalNames"><datalist id="goalNames"></datalist></label>
+      <label>Goal target (₹)<input id="moneyGoalTarget" type="number" min="0" step="1" placeholder="50000"></label>
+    </div>
     <button type="submit" class="primary" style="padding:12px;font-weight:800">Add karo</button>
   </form>
   <div id="moneyList" style="margin-top:14px;display:grid;gap:8px"></div>
+  <h3 style="margin:22px 0 8px">🎯 Mere Goals</h3>
+  <div id="goalList" style="display:grid;gap:8px"></div>
+  <h3 style="margin:22px 0 8px">📅 Har mahine ka hisaab</h3>
+  <div id="monthHistory" style="display:grid;gap:8px"></div>
   <div style="display:flex;gap:8px;margin:16px 0 40px">
     <button id="moneyExport" class="ghost" type="button">Backup download</button>
     <label class="ghost" style="cursor:pointer;padding:8px 12px;border:1px solid var(--border,#ccc);border-radius:10px">Backup restore<input id="moneyImport" type="file" accept=".json" style="display:none"></label>
@@ -381,10 +389,28 @@ $('fPages').addEventListener('change',syncSocial);syncSocial();
   document.getElementById('moneySalary').textContent=fmt(sT);
   document.getElementById('moneySalaryCount').textContent=sal.length?sal.length+' baar me mili':'';
   document.getElementById('moneyExpense').textContent=fmt(eT);
-  var sav=document.getElementById('moneySaving'); sav.textContent=fmt(sT-eT); sav.style.color=(sT-eT)>=0?'#16a34a':'#dc2626';
+  var gT=rows.filter(function(r){return r.type==='goal'}).reduce(function(s,r){return s+r.amount},0); var sav=document.getElementById('moneySaving'); sav.textContent=fmt(sT-eT-gT); sav.style.color=(sT-eT-gT)>=0?'#16a34a':'#dc2626';
   document.getElementById('moneyList').innerHTML=rows.length?rows.map(function(r){
-   return '<div class="card" style="padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b style="color:'+(r.type==='salary'?'#16a34a':'#dc2626')+'">'+(r.type==='salary'?'+':'−')+fmt(r.amount)+'</b> <span class="sub">'+r.date.split('-').reverse().join('-')+(r.note?' · '+r.note.replace(/</g,'&lt;'):'')+'</span></div><button type="button" class="ghost money-del" data-id="'+r.id+'">Hatao</button></div>';
+   return '<div class="card" style="padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b style="color:'+(r.type==='salary'?'#16a34a':(r.type==='goal'?'#2563eb':'#dc2626'))+'">'+(r.type==='salary'?'+':(r.type==='goal'?'🎯 −':'−'))+fmt(r.amount)+'</b> <span class="sub">'+r.date.split('-').reverse().join('-')+(r.note?' · '+r.note.replace(/</g,'&lt;'):'')+'</span></div><button type="button" class="ghost money-del" data-id="'+r.id+'">Hatao</button></div>';
   }).join(''):'<p class="sub">Is mahine ki koi entry nahi hai.</p>';
+  var goals={}; load().filter(function(r){return r.type==='goal'}).forEach(function(r){
+    var g=r.goal||'Goal'; if(!goals[g])goals[g]={total:0,target:0,count:0};
+    goals[g].total+=r.amount; goals[g].count++; if(r.target)goals[g].target=r.target;});
+  var gnames=Object.keys(goals);
+  document.getElementById('goalNames').innerHTML=gnames.map(function(g){return '<option value="'+g.replace(/"/g,'&quot;')+'">'}).join('');
+  document.getElementById('goalList').innerHTML=gnames.length?gnames.map(function(g){
+    var d=goals[g], pct=d.target?Math.min(100,Math.round(d.total/d.target*100)):0;
+    return '<div class="card" style="padding:12px"><div style="display:flex;justify-content:space-between"><b>'+g.replace(/</g,'&lt;')+'</b><b>'+fmt(d.total)+(d.target?' / '+fmt(d.target):'')+'</b></div>'
+    +(d.target?'<div style="height:8px;background:var(--border,#e5e5e5);border-radius:99px;margin:8px 0"><div style="height:8px;width:'+pct+'%;background:#16a34a;border-radius:99px"></div></div><span class="sub">'+pct+'% ho gaya · '+fmt(Math.max(0,d.target-d.total))+' bacha · '+d.count+' baar diya</span>':'<span class="sub">'+d.count+' baar diya</span>')
+    +'</div>';}).join(''):'<p class="sub">Abhi koi goal nahi hai. Upar Type me "Goal me diya" chun kar pehla goal banao.</p>';
+  var months={}; load().forEach(function(r){var m=r.date.slice(0,7);if(!months[m])months[m]={s:0,e:0,g:0};
+    if(r.type==='salary')months[m].s+=r.amount; else if(r.type==='expense')months[m].e+=r.amount; else if(r.type==='goal')months[m].g+=r.amount;});
+  var mkeys=Object.keys(months).sort().reverse();
+  document.getElementById('monthHistory').innerHTML=mkeys.length?mkeys.map(function(m){
+    var d=months[m], sav=d.s-d.e-d.g;
+    var label=new Date(m+'-02').toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+    return '<div class="card" style="padding:10px 12px"><b>'+label+'</b><div class="sub" style="margin-top:4px">Salary '+fmt(d.s)+' · Kharcha '+fmt(d.e)+' · Goal me '+fmt(d.g)+' · <b style="color:'+(sav>=0?'#16a34a':'#dc2626')+'">Bacha '+fmt(sav)+'</b></div></div>';
+  }).join(''):'<p class="sub">Abhi koi entry nahi hai.</p>';
   document.querySelectorAll('.money-del').forEach(function(b){b.onclick=function(){if(confirm('Ye entry hata dein?')){save(load().filter(function(r){return r.id!=b.dataset.id}));render()}}});
  }
  document.querySelectorAll('header .logo').forEach(function(img){
@@ -393,12 +419,13 @@ $('fPages').addEventListener('change',syncSocial);syncSocial();
    if(taps>=5){taps=0;document.getElementById('dfr-money').style.display='block';
     document.getElementById('moneyDate').value=new Date().toISOString().slice(0,10);render();}});
  });
+ document.getElementById('moneyType').onchange=function(){document.getElementById('goalFields').style.display=this.value==='goal'?'grid':'none'};
  document.getElementById('moneyClose').onclick=function(){document.getElementById('dfr-money').style.display='none'};
  document.getElementById('moneyMonth').onchange=render;
  document.getElementById('moneyForm').onsubmit=function(e){e.preventDefault();
   var amt=Number(document.getElementById('moneyAmount').value); if(!amt||amt<=0)return;
   var all=load(); all.push({id:Date.now(),type:document.getElementById('moneyType').value,amount:amt,
-   date:document.getElementById('moneyDate').value,note:document.getElementById('moneyNote').value.trim()});
+   date:document.getElementById('moneyDate').value,note:document.getElementById('moneyNote').value.trim(),goal:document.getElementById('moneyGoal').value.trim(),target:Number(document.getElementById('moneyGoalTarget').value)||0});
   save(all); document.getElementById('moneyAmount').value=''; document.getElementById('moneyNote').value='';
   document.getElementById('moneyMonth').value=document.getElementById('moneyDate').value.slice(0,7); render();};
  document.getElementById('moneyExport').onclick=function(){
