@@ -411,7 +411,7 @@ $('fPages').addEventListener('change',syncSocial);syncSocial();
   var nextLabel=nextDate.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
   prows.unshift('<div class="card" style="padding:10px 12px;display:flex;justify-content:space-between;opacity:.8"><span><b>'+onLabel+' salary</b><br><span class="sub">Ongoing · '+nextLabel+' me milegi</span></span><b>'+fmt(expSal2)+'</b></div>');
   document.getElementById('salaryPending').innerHTML='<div class="card" style="padding:12px;text-align:center"><div class="sub">Total salary leni bachi hai</div><div style="font-size:24px;font-weight:800;color:'+(totalPending?'#dc2626':'#16a34a')+'">'+fmt(totalPending)+'</div></div>'+prows.join('');
-  var goals={'Pankaj':{total:30000,target:34000,count:0},'Ayush Phone':{total:0,target:0,count:0},'Papa':{total:0,target:0,count:0}};
+  var goals={'Pankaj':{total:30000,target:34000,count:0},'Ayush Phone':{total:0,target:30000,count:0},'Papa':{total:0,target:13000,count:0}};
   try{(JSON.parse(localStorage.getItem('dfr_goals_v1'))||[]).forEach(function(g){if(!goals[g.name])goals[g.name]={total:0,target:g.target||0,count:0};else if(g.target)goals[g.name].target=g.target;})}catch(e){} load().filter(function(r){return r.type==='goal'}).forEach(function(r){
     var g=r.goal||'Goal'; if(!goals[g])goals[g]={total:0,target:0,count:0};
     goals[g].total+=r.amount; goals[g].count++; if(r.target)goals[g].target=r.target;});
