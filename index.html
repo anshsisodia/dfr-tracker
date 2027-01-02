@@ -418,7 +418,7 @@ $('fPages').addEventListener('change',syncSocial);syncSocial();
   var onLabel=new Date().toLocaleDateString('en-IN',{month:'long',year:'numeric'});
   var nextDate=new Date();nextDate.setMonth(nextDate.getMonth()+1);
   var nextLabel=nextDate.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
-  prows.unshift('<div class="card" style="padding:10px 12px;display:flex;justify-content:space-between;opacity:.8"><span><b>'+onLabel+' salary</b><br><span class="sub">Ongoing · due in '+nextLabel</span></span><b>'+fmt(expSal2)+'</b></div>');
+  prows.unshift('<div class="card" style="padding:10px 12px;display:flex;justify-content:space-between;opacity:.8"><span><b>'+onLabel+' salary</b><br><span class="sub">Ongoing · due in '+nextLabel+'</span></span><b>'+fmt(expSal2)+'</b></div>');
   document.getElementById('salaryPending').innerHTML='<div class="card" style="padding:12px;text-align:center"><div class="sub">Total salary still to receive</div><div style="font-size:24px;font-weight:800;color:'+(totalPending?'#dc2626':'#16a34a')+'">'+fmt(totalPending)+'</div></div>'+prows.join('');
   document.querySelectorAll('.pendUpdate').forEach(function(b){b.onclick=function(){
     var cur=pend.filter(function(r){return r.month===b.dataset.m})[0];
