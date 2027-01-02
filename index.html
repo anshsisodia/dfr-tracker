@@ -364,7 +364,7 @@ $('fPages').addEventListener('change',syncSocial);syncSocial();
     <button type="submit" class="primary" style="padding:12px;font-weight:800">Add</button>
   </form>
   <div id="moneyList" style="margin-top:14px;display:grid;gap:8px"></div>
-  <h3 style="margin:22px 0 8px">🧾 Salary pending (leni bachi hai)</h3><div id="salaryPending" style="display:grid;gap:8px"></div><h3 style="margin:22px 0 8px">🎯 My Goals</h3>
+  <h3 style="margin:22px 0 8px">🧾 Salary pending</h3><div id="salaryPending" style="display:grid;gap:8px"></div><h3 style="margin:22px 0 8px">🎯 My Goals</h3>
   <div style="display:flex;gap:8px;margin-bottom:8px"><input id="newGoalName" type="text" placeholder="New goal name" style="flex:1"><input id="newGoalTarget" type="number" min="0" placeholder="Target ₹" style="width:110px"><button id="addGoalBtn" type="button" class="ghost">+ Add goal</button></div>
   <div id="goalList" style="display:grid;gap:8px"></div>
   <h3 style="margin:22px 0 8px">✅ Completed goals</h3><div id="goalDoneList" style="display:grid;gap:8px"></div><h3 style="margin:22px 0 8px">📅 Month-wise history</h3>
@@ -412,23 +412,23 @@ $('fPages').addEventListener('change',syncSocial);syncSocial();
     var label=new Date(r.month+'-02').toLocaleDateString('en-IN',{month:'long',year:'numeric'});
     var due=new Date(r.month+'-02');due.setMonth(due.getMonth()+1);
     var dueLabel=due.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
-    return '<div class="card" style="padding:10px 12px"><div style="display:flex;justify-content:space-between"><span><b>'+label+' salary</b><br><span class="sub">'+dueLabel+' me milni hai · Received '+fmt(r.received)+' / '+fmt(expSal2)+'</span></span><b style="color:#dc2626">Left: '+fmt(left)+'</b></div>'
+    return '<div class="card" style="padding:10px 12px"><div style="display:flex;justify-content:space-between"><span><b>'+label+' salary</b><br><span class="sub">'+dueLabel+' due · Received '+fmt(r.received)+' / '+fmt(expSal2)+'</span></span><b style="color:#dc2626">Left: '+fmt(left)+'</b></div>'
       +'<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="ghost pendUpdate" data-m="'+r.month+'" style="flex:1">Update received</button>'
-      +'<button type="button" class="ghost pendDone" data-m="'+r.month+'" style="flex:1">Full mil gayi ✓</button></div></div>';});
+      +'<button type="button" class="ghost pendDone" data-m="'+r.month+'" style="flex:1">Fully received ✓</button></div></div>';});
   var onLabel=new Date().toLocaleDateString('en-IN',{month:'long',year:'numeric'});
   var nextDate=new Date();nextDate.setMonth(nextDate.getMonth()+1);
   var nextLabel=nextDate.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
-  prows.unshift('<div class="card" style="padding:10px 12px;display:flex;justify-content:space-between;opacity:.8"><span><b>'+onLabel+' salary</b><br><span class="sub">Ongoing · '+nextLabel+' me milegi</span></span><b>'+fmt(expSal2)+'</b></div>');
-  document.getElementById('salaryPending').innerHTML='<div class="card" style="padding:12px;text-align:center"><div class="sub">Total salary leni bachi hai</div><div style="font-size:24px;font-weight:800;color:'+(totalPending?'#dc2626':'#16a34a')+'">'+fmt(totalPending)+'</div></div>'+prows.join('');
+  prows.unshift('<div class="card" style="padding:10px 12px;display:flex;justify-content:space-between;opacity:.8"><span><b>'+onLabel+' salary</b><br><span class="sub">Ongoing · due in '+nextLabel</span></span><b>'+fmt(expSal2)+'</b></div>');
+  document.getElementById('salaryPending').innerHTML='<div class="card" style="padding:12px;text-align:center"><div class="sub">Total salary still to receive</div><div style="font-size:24px;font-weight:800;color:'+(totalPending?'#dc2626':'#16a34a')+'">'+fmt(totalPending)+'</div></div>'+prows.join('');
   document.querySelectorAll('.pendUpdate').forEach(function(b){b.onclick=function(){
     var cur=pend.filter(function(r){return r.month===b.dataset.m})[0];
-    var v=prompt('Kitni salary mil gayi hai ab tak? (₹)',cur?cur.received:0);
+    var v=prompt('How much salary received so far? (₹)',cur?cur.received:0);
     if(v===null)return; v=Number(v); if(isNaN(v)||v<0)return;
     pend=pend.map(function(r){return r.month===b.dataset.m?{month:r.month,received:v}:r})
              .filter(function(r){return r.received<expSal2});
     localStorage.setItem('dfr_salary_pending_v1',JSON.stringify(pend));render();};});
   document.querySelectorAll('.pendDone').forEach(function(b){b.onclick=function(){
-    if(!confirm('Full salary mil gayi? Ye pending se hat jayegi.'))return;
+    if(!confirm('Fully received? This will be removed from pending.'))return;
     pend=pend.filter(function(r){return r.month!==b.dataset.m});
     localStorage.setItem('dfr_salary_pending_v1',JSON.stringify(pend));render();};});
   var goals={'Pankaj':{total:30000,target:34000,count:0},'Ayush Phone':{total:0,target:30000,count:0},'Papa':{total:0,target:13000,count:0}};
