@@ -370,18 +370,9 @@ $('fPages').addEventListener('change',syncSocial);syncSocial();
   <h3 style="margin:22px 0 8px">✅ Completed goals</h3><div id="goalDoneList" style="display:grid;gap:8px"></div><h3 style="margin:22px 0 8px">📅 Month-wise history</h3>
   <div id="monthHistory" style="display:grid;gap:8px"></div>
   <div style="display:flex;gap:8px;margin:16px 0 40px">
-    <button id="moneyExport" class="ghost" type="button">Backup download</button><button id="pinChange" class="ghost" type="button">Change PIN</button><button id="moneyReset" class="ghost" type="button" style="color:#dc2626">Reset all data</button>
+    <button id="moneyExport" class="ghost" type="button">Backup download</button><button id="moneyReset" class="ghost" type="button" style="color:#dc2626">Reset all data</button>
     <label class="ghost" style="cursor:pointer;padding:8px 12px;border:1px solid var(--border,#ccc);border-radius:10px">Restore backup<input id="moneyImport" type="file" accept=".json" style="display:none"></label>
   </div>
- </div>
-</div>
-<div id="dfr-pin" style="display:none;position:fixed;top:0;left:0;right:0;height:100dvh;z-index:10000;background:var(--bg,#fff);padding:24px;box-sizing:border-box">
- <div style="max-width:360px;margin:12vh auto;text-align:center">
-  <div style="font-size:40px">🔒</div><h2 id="pinTitle">Enter PIN</h2>
-  <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" style="width:100%;padding:14px;font-size:22px;text-align:center;letter-spacing:8px;box-sizing:border-box">
-  <p id="pinMsg" class="sub"></p>
-  <button id="pinOk" type="button" class="primary" style="width:100%;padding:14px;font-weight:800;margin-top:10px">Unlock</button>
-  <button id="pinCancel" type="button" class="ghost" style="width:100%;padding:12px;margin-top:8px">Cancel</button>
  </div>
 </div>
 <script>
@@ -437,34 +428,11 @@ $('fPages').addEventListener('change',syncSocial);syncSocial();
   document.querySelectorAll('.money-del').forEach(function(b){b.onclick=function(){if(confirm('Remove this entry?')){save(load().filter(function(r){return r.id!=b.dataset.id}));render()}}});
  }
 
- function pinHash(v){var h=0;for(var i=0;i<v.length;i++){h=(h*31+v.charCodeAt(i))>>>0}return 'h'+h}
- function askPin(done){
-  var stored=localStorage.getItem('dfr_money_pin'), box=document.getElementById('dfr-pin'),
-      inp=document.getElementById('pinInput'), msg=document.getElementById('pinMsg'), step=stored?0:1, first='';
-  document.getElementById('pinTitle').textContent=stored?'Enter PIN':'Set your 4-digit PIN';
-  document.getElementById('pinOk').textContent=stored?'Unlock':'Set PIN';
-  inp.value='';msg.textContent='';box.style.display='block';document.body.style.overflow='hidden';
-  setTimeout(function(){inp.focus()},100);
-  document.getElementById('pinCancel').onclick=function(){box.style.display='none';document.body.style.overflow=''};
-  document.getElementById('pinOk').onclick=function(){
-   var v=inp.value.trim();
-   if(!/^\d{4}$/.test(v)){msg.textContent='PIN must be exactly 4 digits.';return}
-   if(step===1){first=v;step=2;inp.value='';document.getElementById('pinTitle').textContent='Enter PIN again';document.getElementById('pinOk').textContent='Confirm PIN';msg.textContent='';return}
-   if(step===2){if(v!==first){msg.textContent='PINs do not match. Try again.';step=1;inp.value='';document.getElementById('pinTitle').textContent='Set your 4-digit PIN';return}
-     localStorage.setItem('dfr_money_pin',pinHash(v));box.style.display='none';done();return}
-   if(pinHash(v)===stored){box.style.display='none';done()}else{msg.textContent='Wrong PIN.';inp.value=''}
-  };
- }
- document.getElementById('pinChange').onclick=function(){
-  localStorage.removeItem('dfr_money_pin');
-  document.getElementById('dfr-money').style.display='none';
-  askPin(function(){document.getElementById('dfr-money').style.display='block';render()});
- };
  document.querySelectorAll('header .logo').forEach(function(img){
   img.style.cursor='pointer';
   img.addEventListener('click',function(){taps++;clearTimeout(timer);timer=setTimeout(function(){taps=0},2000);
-   if(taps>=5){taps=0;askPin(function(){document.getElementById('dfr-money').style.display='block';document.body.style.overflow='hidden';
-    document.getElementById('moneyDate').value=new Date().toISOString().slice(0,10);render();});}});
+   if(taps>=5){taps=0;document.getElementById('dfr-money').style.display='block';document.body.style.overflow='hidden';
+    document.getElementById('moneyDate').value=new Date().toISOString().slice(0,10);render();}});
  });
  document.getElementById('addGoalBtn').onclick=function(){
   var name=document.getElementById('newGoalName').value.trim(); if(!name)return;
