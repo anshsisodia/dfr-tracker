@@ -401,6 +401,11 @@ $('fPages').addEventListener('change',syncSocial);syncSocial();
   var pend; try{pend=JSON.parse(localStorage.getItem('dfr_salary_pending_v1'))}catch(e){pend=null}
   if(!pend){pend=[{month:'2026-11',received:13000},{month:'2026-12',received:0}];
     localStorage.setItem('dfr_salary_pending_v1',JSON.stringify(pend));}
+  var prevD=new Date();prevD.setMonth(prevD.getMonth()-1);
+  var prevM=prevD.toISOString().slice(0,7);
+  if(prevM>'2026-12'&&!pend.some(function(r){return r.month===prevM})){
+    pend.push({month:prevM,received:0});
+    localStorage.setItem('dfr_salary_pending_v1',JSON.stringify(pend));}
   var totalPending=0;
   var prows=pend.slice().sort(function(a,b){return b.month.localeCompare(a.month)}).map(function(r){
     var left=Math.max(0,expSal2-r.received);totalPending+=left;
