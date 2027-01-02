@@ -398,19 +398,34 @@ $('fPages').addEventListener('change',syncSocial);syncSocial();
    return '<div class="card" style="padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b style="color:'+(r.type==='salary'?'#16a34a':(r.type==='goal'?'#2563eb':'#dc2626'))+'">'+(r.type==='salary'?'+':(r.type==='goal'?'🎯 −':'−'))+fmt(r.amount)+'</b> <span class="sub">'+r.date.split('-').reverse().join('-')+(r.note?' · '+r.note.replace(/</g,'&lt;'):'')+'</span></div><button type="button" class="ghost money-del" data-id="'+r.id+'">Remove</button></div>';
   }).join(''):'<p class="sub">No entries this month.</p>';
   var expSal2=Number(localStorage.getItem('dfr_expected_salary'))||18000;
-  var salMonths={}; load().filter(function(r){return r.type==='salary'}).forEach(function(r){var m=r.date.slice(0,7);salMonths[m]=(salMonths[m]||0)+r.amount});
-  var nowM=new Date().toISOString().slice(0,7); if(!(nowM in salMonths))salMonths[nowM]=0;
-  var pkeys=Object.keys(salMonths).sort().reverse(), totalPending=0;
-  var prows=pkeys.map(function(m){var left=Math.max(0,expSal2-salMonths[m]);totalPending+=left;
-    var salDate=new Date(m+'-02');salDate.setMonth(salDate.getMonth()-1);
-    var label=salDate.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
-    var dueLabel=new Date(m+'-02').toLocaleDateString('en-IN',{month:'long',year:'numeric'});
-    return '<div class="card" style="padding:10px 12px;display:flex;justify-content:space-between"><span><b>'+label+' salary</b><br><span class="sub">'+dueLabel+' me milni hai · Received '+fmt(salMonths[m])+' / '+fmt(expSal2)+'</span></span><b style="color:'+(left?'#dc2626':'#16a34a')+'">'+(left?'Left: '+fmt(left):'Full mil gayi ✅')+'</b></div>';});
-  var onDate=new Date();var onLabel=onDate.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+  var pend; try{pend=JSON.parse(localStorage.getItem('dfr_salary_pending_v1'))}catch(e){pend=null}
+  if(!pend){pend=[{month:'2026-11',received:13000},{month:'2026-12',received:0}];
+    localStorage.setItem('dfr_salary_pending_v1',JSON.stringify(pend));}
+  var totalPending=0;
+  var prows=pend.slice().sort(function(a,b){return b.month.localeCompare(a.month)}).map(function(r){
+    var left=Math.max(0,expSal2-r.received);totalPending+=left;
+    var label=new Date(r.month+'-02').toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+    var due=new Date(r.month+'-02');due.setMonth(due.getMonth()+1);
+    var dueLabel=due.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+    return '<div class="card" style="padding:10px 12px"><div style="display:flex;justify-content:space-between"><span><b>'+label+' salary</b><br><span class="sub">'+dueLabel+' me milni hai · Received '+fmt(r.received)+' / '+fmt(expSal2)+'</span></span><b style="color:#dc2626">Left: '+fmt(left)+'</b></div>'
+      +'<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="ghost pendUpdate" data-m="'+r.month+'" style="flex:1">Update received</button>'
+      +'<button type="button" class="ghost pendDone" data-m="'+r.month+'" style="flex:1">Full mil gayi ✓</button></div></div>';});
+  var onLabel=new Date().toLocaleDateString('en-IN',{month:'long',year:'numeric'});
   var nextDate=new Date();nextDate.setMonth(nextDate.getMonth()+1);
   var nextLabel=nextDate.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
   prows.unshift('<div class="card" style="padding:10px 12px;display:flex;justify-content:space-between;opacity:.8"><span><b>'+onLabel+' salary</b><br><span class="sub">Ongoing · '+nextLabel+' me milegi</span></span><b>'+fmt(expSal2)+'</b></div>');
   document.getElementById('salaryPending').innerHTML='<div class="card" style="padding:12px;text-align:center"><div class="sub">Total salary leni bachi hai</div><div style="font-size:24px;font-weight:800;color:'+(totalPending?'#dc2626':'#16a34a')+'">'+fmt(totalPending)+'</div></div>'+prows.join('');
+  document.querySelectorAll('.pendUpdate').forEach(function(b){b.onclick=function(){
+    var cur=pend.filter(function(r){return r.month===b.dataset.m})[0];
+    var v=prompt('Kitni salary mil gayi hai ab tak? (₹)',cur?cur.received:0);
+    if(v===null)return; v=Number(v); if(isNaN(v)||v<0)return;
+    pend=pend.map(function(r){return r.month===b.dataset.m?{month:r.month,received:v}:r})
+             .filter(function(r){return r.received<expSal2});
+    localStorage.setItem('dfr_salary_pending_v1',JSON.stringify(pend));render();};});
+  document.querySelectorAll('.pendDone').forEach(function(b){b.onclick=function(){
+    if(!confirm('Full salary mil gayi? Ye pending se hat jayegi.'))return;
+    pend=pend.filter(function(r){return r.month!==b.dataset.m});
+    localStorage.setItem('dfr_salary_pending_v1',JSON.stringify(pend));render();};});
   var goals={'Pankaj':{total:30000,target:34000,count:0},'Ayush Phone':{total:0,target:30000,count:0},'Papa':{total:0,target:13000,count:0}};
   try{(JSON.parse(localStorage.getItem('dfr_goals_v1'))||[]).forEach(function(g){if(!goals[g.name])goals[g.name]={total:0,target:g.target||0,count:0};else if(g.target)goals[g.name].target=g.target;})}catch(e){} load().filter(function(r){return r.type==='goal'}).forEach(function(r){
     var g=r.goal||'Goal'; if(!goals[g])goals[g]={total:0,target:0,count:0};
