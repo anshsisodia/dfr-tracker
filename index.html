@@ -442,7 +442,7 @@ $('fPages').addEventListener('change',syncSocial);syncSocial();
     var d=goals[g], pct=d.target?Math.min(100,Math.round(d.total/d.target*100)):0;
     return '<div class="card" style="padding:12px"><div style="display:flex;justify-content:space-between"><b>'+g.replace(/</g,'&lt;')+'</b><b>'+fmt(d.total)+(d.target?' / '+fmt(d.target):'')+'</b></div>'
     +(d.target?'<div style="height:8px;background:var(--border,#e5e5e5);border-radius:99px;margin:8px 0"><div style="height:8px;width:'+pct+'%;background:#16a34a;border-radius:99px"></div></div><span class="sub">'+pct+'% done · Left: '+fmt(Math.max(0,d.target-d.total))+' · '+d.count+' baar diya</span>':'<span class="sub">'+d.count+' baar diya</span>')
-    +'</div>';}).join(''):'<p class="sub">Abhi koi goal nahi hai. Upar Type me "Added to goal" chun kar pehla goal banao.</p>';
+    +'</div>';}).join(''):'<p class="sub">No goals yet.</p>';
   var months={}; load().forEach(function(r){var m=r.date.slice(0,7);if(!months[m])months[m]={s:0,e:0,g:0};
     if(r.type==='salary')months[m].s+=r.amount; else if(r.type==='expense')months[m].e+=r.amount; else if(r.type==='goal')months[m].g+=r.amount;});
   var mkeys=Object.keys(months).sort().reverse();
@@ -454,11 +454,12 @@ $('fPages').addEventListener('change',syncSocial);syncSocial();
   document.querySelectorAll('.money-del').forEach(function(b){b.onclick=function(){if(confirm('Remove this entry?')){save(load().filter(function(r){return r.id!=b.dataset.id}));render()}}});
  }
 
+ function logoTap(){taps++;clearTimeout(timer);timer=setTimeout(function(){taps=0},4000);
+   if(taps>=5){taps=0;document.getElementById('dfr-money').style.display='block';document.body.style.overflow='hidden';
+    document.getElementById('moneyDate').value=new Date().toISOString().slice(0,10);render();}}
  document.querySelectorAll('header .logo').forEach(function(img){
   img.style.cursor='pointer';
-  img.addEventListener('click',function(){taps++;clearTimeout(timer);timer=setTimeout(function(){taps=0},2000);
-   if(taps>=5){taps=0;document.getElementById('dfr-money').style.display='block';document.body.style.overflow='hidden';
-    document.getElementById('moneyDate').value=new Date().toISOString().slice(0,10);render();}});
+  img.addEventListener('click',logoTap);
  });
  document.getElementById('addGoalBtn').onclick=function(){
   var name=document.getElementById('newGoalName').value.trim(); if(!name)return;
